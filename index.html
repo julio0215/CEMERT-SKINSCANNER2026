@@ -1,0 +1,1874 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#0E4331" />
+<title>Analizador de Piel CEMERT — Valoración Dermatofuncional Clínica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --emerald-900: #0E4331;
+    --emerald-800: #145A43;
+    --emerald-700: #1B7255;
+    --emerald-100: #E6F2EE;
+    --emerald-50: #F4FAF8;
+    --gold-600: #B48A3E;
+    --gold-500: #C89D4C;
+    --gold-200: #EFE2C4;
+    --gold-100: #FBF7EE;
+    --slate-900: #111827;
+    --slate-700: #374151;
+    --slate-500: #6B7280;
+    --slate-300: #D1D5DB;
+    --slate-200: #E5E7EB;
+    --slate-100: #F3F4F6;
+    --white: #FFFFFF;
+    --status-alto: #15803D;
+    --status-alto-bg: #DCFCE7;
+    --status-medio: #B45309;
+    --status-medio-bg: #FEF3C7;
+    --status-bajo: #C2410C;
+    --status-bajo-bg: #FFEDD5;
+    --status-critico: #B91C1C;
+    --status-critico-bg: #FEE2E2;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 3px rgba(14, 67, 49, 0.08);
+    --shadow-md: 0 8px 24px rgba(14, 67, 49, 0.12);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--emerald-50);
+    color: var(--slate-900);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    margin: 0;
+  }
+
+  .app-header {
+    background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-800) 100%);
+    color: var(--white);
+    padding: 16px 20px;
+    border-bottom: 3px solid var(--gold-500);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow-md);
+  }
+  .header-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand-title {
+    font-size: 1.12rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand-badge {
+    background: rgba(200, 157, 76, 0.2);
+    border: 1px solid var(--gold-500);
+    color: #F6E6C2;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .brand-sub {
+    font-size: 0.78rem;
+    color: #CBE3DA;
+    margin-top: 2px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .stepper {
+    max-width: 980px;
+    margin: 18px auto 0;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .step-pill {
+    background: var(--white);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--slate-500);
+    transition: all 0.2s;
+  }
+  .step-pill.active {
+    background: var(--emerald-900);
+    color: var(--white);
+    border-color: var(--gold-500);
+    box-shadow: var(--shadow-sm);
+  }
+  .step-pill.done {
+    background: var(--emerald-100);
+    color: var(--emerald-900);
+    border-color: var(--emerald-700);
+  }
+  .step-num {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.08);
+    margin-right: 4px;
+    font-size: 0.72rem;
+  }
+  .step-pill.active .step-num {
+    background: var(--gold-500);
+    color: var(--emerald-900);
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 18px auto;
+    padding: 0 16px;
+  }
+  .card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--slate-200);
+    margin-bottom: 18px;
+  }
+  .card-header {
+    border-bottom: 1px solid var(--slate-200);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--emerald-900);
+  }
+  .step-view { display: none; }
+  .step-view.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .field-group { margin-bottom: 16px; }
+  label.field-label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    margin-bottom: 6px;
+  }
+  input[type="text"], input[type="url"], input[type="date"], select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--slate-300);
+    border-radius: var(--radius-sm);
+    font-size: 0.96rem;
+    font-family: inherit;
+    background: var(--white);
+    color: var(--slate-900);
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--emerald-700);
+    box-shadow: 0 0 0 3px rgba(27, 114, 85, 0.15);
+  }
+
+  .notice-box {
+    background: var(--gold-100);
+    border-left: 4px solid var(--gold-500);
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    color: var(--slate-700);
+  }
+  .notice-box strong { color: var(--emerald-900); }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.15s;
+  }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--emerald-900);
+    color: var(--white);
+    border-color: var(--emerald-900);
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--emerald-800); }
+  .btn-gold {
+    background: var(--gold-500);
+    color: var(--emerald-900);
+    font-weight: 700;
+  }
+  .btn-gold:hover:not(:disabled) { background: var(--gold-600); color: var(--white); }
+  .btn-outline {
+    background: var(--white);
+    color: var(--emerald-900);
+    border-color: var(--emerald-700);
+  }
+  .btn-outline:hover:not(:disabled) { background: var(--emerald-50); }
+  .btn-ghost {
+    background: var(--slate-100);
+    color: var(--slate-700);
+  }
+
+  .camera-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 4 / 5;
+    margin: 0 auto;
+    background: #0b1914;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 2px solid var(--emerald-800);
+  }
+  .camera-wrapper canvas.preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .oval-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .oval-guide {
+    position: relative;
+    width: 62%;
+    height: 72%;
+    border: 2.5px dashed rgba(200, 157, 76, 0.95);
+    border-radius: 50% / 48%;
+    box-shadow: 0 0 0 9999px rgba(10, 32, 24, 0.42);
+  }
+  .guide-axis-v {
+    position: absolute;
+    top: 6%;
+    bottom: 6%;
+    left: 50%;
+    width: 1px;
+    border-left: 1px dashed rgba(246, 230, 194, 0.45);
+    transform: translateX(-50%);
+  }
+  .guide-line-eyes {
+    position: absolute;
+    top: 41%;
+    left: 14%;
+    right: 14%;
+    border-top: 1px dashed rgba(246, 230, 194, 0.55);
+  }
+  .guide-line-nose {
+    position: absolute;
+    top: 56%;
+    left: 24%;
+    right: 24%;
+    border-top: 1px dashed rgba(246, 230, 194, 0.35);
+  }
+  .guide-label-tag {
+    position: absolute;
+    right: 4px;
+    transform: translateY(-50%);
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #F6E6C2;
+    background: rgba(14, 67, 49, 0.78);
+    padding: 1px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+  .camera-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    background: rgba(14, 67, 49, 0.90);
+    color: var(--white);
+    font-size: 0.78rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    text-align: center;
+  }
+  .quality-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .skin-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 14px;
+    background: var(--emerald-50);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--emerald-100);
+  }
+  .param-item {
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 14px;
+    background: var(--white);
+  }
+  .param-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .param-name {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--emerald-900);
+  }
+  .param-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--slate-100);
+    color: var(--slate-700);
+  }
+  .param-tag.has-photo {
+    background: var(--emerald-100);
+    color: var(--emerald-900);
+  }
+  .param-desc {
+    font-size: 0.82rem;
+    color: var(--slate-500);
+    margin-bottom: 12px;
+  }
+  .severity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 8px;
+  }
+  .sev-btn {
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--slate-200);
+    background: var(--white);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .sev-btn:hover { border-color: var(--emerald-700); }
+  .sev-btn.selected {
+    border-color: var(--emerald-900);
+    background: var(--emerald-900);
+    color: var(--white);
+  }
+  .sev-title {
+    display: block;
+    font-weight: 700;
+    font-size: 0.82rem;
+    margin-bottom: 2px;
+  }
+  .sev-sub {
+    display: block;
+    font-size: 0.76rem;
+    opacity: 0.85;
+  }
+
+  .summary-banners {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .banner-box {
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--slate-200);
+  }
+  .banner-box.prio { background: #FFF7ED; border-color: #FDBA74; }
+  .banner-box.fort { background: #F0FDF4; border-color: #86EFAC; }
+  .banner-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .banner-box.prio .banner-label { color: #9A3412; }
+  .banner-box.fort .banner-label { color: #166534; }
+
+  .results-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 780px) {
+    .results-layout { grid-template-columns: 1fr; }
+  }
+
+  .score-row {
+    border: 1.5px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--white);
+  }
+  .score-row:hover { border-color: var(--emerald-700); }
+  .score-row.active-map {
+    border-color: var(--gold-500);
+    background: var(--gold-100);
+  }
+  .score-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .score-val {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--emerald-900);
+  }
+  .band-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .band-alto { background: var(--status-alto-bg); color: var(--status-alto); }
+  .band-medio { background: var(--status-medio-bg); color: var(--status-medio); }
+  .band-bajo { background: var(--status-bajo-bg); color: var(--status-bajo); }
+  .band-critico { background: var(--status-critico-bg); color: var(--status-critico); }
+
+  .score-breakdown {
+    font-size: 0.76rem;
+    color: var(--slate-500);
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .map-viewer-sticky {
+    position: sticky;
+    top: 86px;
+    background: var(--emerald-900);
+    color: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    border: 2px solid var(--gold-500);
+  }
+  .map-viewer-sticky img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background: #0a241b;
+    display: block;
+  }
+
+  .gemini-panel {
+    margin-top: 22px;
+    background: linear-gradient(180deg, var(--emerald-50) 0%, var(--white) 100%);
+    border: 2px solid var(--emerald-800);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .gemini-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .gemini-report-box {
+    margin-top: 16px;
+    background: var(--white);
+    border: 1.5px solid var(--gold-500);
+    border-radius: var(--radius-md);
+    padding: 22px;
+    display: none;
+  }
+  .gemini-report-content {
+    white-space: pre-wrap;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--slate-900);
+  }
+  .gem-package-preview {
+    width: 100%;
+    height: 120px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--slate-300);
+    background: var(--slate-100);
+    color: var(--slate-900);
+    resize: vertical;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 90;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    max-width: 520px;
+    width: 100%;
+    padding: 22px;
+    border: 2px solid var(--gold-500);
+    box-shadow: var(--shadow-md);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--emerald-900);
+    color: var(--white);
+    border: 1.5px solid var(--gold-500);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    z-index: 100;
+    display: none;
+  }
+
+  @media print {
+    body { background: #FFFFFF !important; padding: 0; }
+    .app-header, .stepper, .no-print, #step-1, #step-2, #step-3,
+    .results-layout, .summary-banners, .card-header, .gemini-panel-header,
+    .btn-row, details, #zipStatus {
+      display: none !important;
+    }
+    .container, .card, .gemini-panel, .gemini-report-box {
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      display: block !important;
+    }
+    .print-editorial-header {
+      display: block !important;
+      border-bottom: 3px solid #C89D4C;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .print-maps-grid {
+      display: grid !important;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+      page-break-inside: avoid;
+    }
+    .print-maps-grid img {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #0E4331;
+    }
+  }
+  .print-editorial-header, .print-maps-grid { display: none; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div>
+      <div class="brand-title">
+        <span>ANALIZADOR DE PIEL CEMERT</span>
+        <span class="brand-badge">Dermatofuncional Clínico</span>
+      </div>
+      <div class="brand-sub">Valoración cutánea, mapeo anatómico y generación automática de protocolo</div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-outline" style="padding:7px 11px;font-size:0.78rem;background:rgba(255,255,255,0.12);color:#fff;border-color:#C89D4C;" onclick="openConfigModal()">Conectar Gemini</button>
+      <button type="button" class="btn btn-gold" style="padding:7px 11px;font-size:0.78rem;" onclick="resetAll()">Nuevo análisis</button>
+    </div>
+  </div>
+</header>
+
+<nav class="stepper" aria-label="Pasos de valoración">
+  <div class="step-pill active" id="pill-1"><span class="step-num">1</span>Paciente</div>
+  <div class="step-pill" id="pill-2"><span class="step-num">2</span>Captura</div>
+  <div class="step-pill" id="pill-3"><span class="step-num">3</span>Valoración</div>
+  <div class="step-pill" id="pill-4"><span class="step-num">4</span>Mapas y Reporte</div>
+</nav>
+
+<main class="container">
+
+  <!-- PASO 1 -->
+  <section class="step-view active" id="step-1">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">1. Registro de consulta y explicación previa</h2>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="patientName">Nombre completo del paciente</label>
+        <input type="text" id="patientName" placeholder="Ej. María Fernanda López García" autocomplete="off" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="consultDate">Fecha de valoración</label>
+        <input type="date" id="consultDate" />
+      </div>
+      <div class="notice-box">
+        <strong>Encuadre clínico para el paciente:</strong><br>
+        Esta herramienta de apoyo en consulta documenta <strong>10 parámetros dermatofuncionales</strong> mediante una fotografía frontal (colorimetría óptica por zonas) y una valoración clínica guiada. No emite diagnósticos médicos autónomos ni guarda expedientes en servidores externos: los datos viven únicamente en la memoria de esta sesión para generar su protocolo clínico y domiciliario.
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="goToStep(2)">Continuar a captura fotográfica &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASO 2 -->
+  <section class="step-view" id="step-2">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">2. Captura fotográfica frontal (4:5)</h2>
+        <span id="photoQualityBadge" class="quality-pill" style="background:#F3F4F6;color:#374151;">Sin fotografía</span>
+      </div>
+
+      <div class="camera-wrapper" id="cameraWrapper">
+        <canvas id="captureCanvas" class="preview-img" width="800" height="1000" style="display:none;"></canvas>
+        <div class="oval-overlay" id="ovalOverlay">
+          <div class="oval-guide">
+            <div class="guide-axis-v"></div>
+            <div class="guide-line-eyes"><span class="guide-label-tag">Línea ocular</span></div>
+            <div class="guide-line-nose"><span class="guide-label-tag">Base nasal</span></div>
+          </div>
+        </div>
+        <div class="camera-hint" id="cameraHint">Alinea el rostro en el óvalo, la mirada en la línea ocular y la nariz sobre el eje central.</div>
+      </div>
+
+      <div id="photoQualityDetail" style="text-align:center;font-size:0.84rem;color:var(--slate-700);margin-top:12px;">
+        Captura con la cámara frontal o trasera del dispositivo (sin transmisión en vivo) usando las guías anatómicas, o continúa sin foto (100% valoración clínica).
+      </div>
+
+      <div class="btn-row" style="justify-content:center;">
+        <label class="btn btn-primary" style="margin:0;cursor:pointer;">
+          Cámara frontal con guías
+          <input type="file" id="frontCamInput" accept="image/*" capture="user" style="display:none;" onchange="handleFileUpload(event)" />
+        </label>
+        <label class="btn btn-gold" style="margin:0;cursor:pointer;">
+          Cámara trasera con guías
+          <input type="file" id="rearCamInput" accept="image/*" capture="environment" style="display:none;" onchange="handleFileUpload(event)" />
+        </label>
+        <label class="btn btn-outline" style="margin:0;cursor:pointer;">
+          Elegir de galería
+          <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleFileUpload(event)" />
+        </label>
+      </div>
+
+      <div class="btn-row" style="justify-content:space-between;border-top:1px solid var(--slate-200);padding-top:16px;">
+        <button type="button" class="btn btn-ghost" onclick="goToStep(1)">&larr; Anterior</button>
+        <button type="button" class="btn btn-primary" onclick="goToStep(3)">Continuar a valoración clínica &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASO 3 -->
+  <section class="step-view" id="step-3">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">3. Cuestionario de valoración dermatofuncional</h2>
+        <span style="font-size:0.8rem;color:var(--slate-500);">Base 90 pts &middot; Criterio clínico prioritario</span>
+      </div>
+
+      <div class="skin-meta-grid">
+        <div>
+          <label class="field-label" for="skinType">Biotipo / Estado cutáneo observado</label>
+          <select id="skinType">
+            <option value="normal">Normal / Equilibrada</option>
+            <option value="mixta">Mixta (zona T seborreica)</option>
+            <option value="seca">Seca / Alípica</option>
+            <option value="grasa">Grasa / Seborreica</option>
+            <option value="sensible">Sensible / Reactiva</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="wakeFeeling">Sensación de la piel al despertar</label>
+          <select id="wakeFeeling">
+            <option value="confortable">Confortable y flexible</option>
+            <option value="tirante">Tirante / Deshidratada</option>
+            <option value="brillo_t">Brillo en zona T</option>
+            <option value="grasa_total">Grasa generalizada</option>
+            <option value="ardor_rojez">Sensible / con rojez o ardor</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="questionnaireContainer"></div>
+
+      <div class="btn-row" style="justify-content:space-between;border-top:1px solid var(--slate-200);padding-top:16px;">
+        <button type="button" class="btn btn-ghost" onclick="goToStep(2)">&larr; Volver a captura</button>
+        <button type="button" class="btn btn-gold" onclick="calculateAndRenderResults()">Calcular puntajes y generar 10 mapas &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASO 4 -->
+  <section class="step-view" id="step-4">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">4. Valores, mapas y protocolo Gemini</h2>
+          <div id="resultSubheader" style="font-size:0.82rem;color:var(--slate-500);margin-top:2px;"></div>
+        </div>
+        <span id="finalWeightBadge" class="quality-pill" style="background:var(--emerald-100);color:var(--emerald-900);"></span>
+      </div>
+
+      <div class="summary-banners">
+        <div class="banner-box prio">
+          <div class="banner-label">Prioridades clínicas (2 puntajes más bajos)</div>
+          <div id="prioritiesText" style="font-weight:700;font-size:0.94rem;"></div>
+        </div>
+        <div class="banner-box fort">
+          <div class="banner-label">Fortalezas tisulares (2 puntajes más altos)</div>
+          <div id="strengthsText" style="font-weight:700;font-size:0.94rem;"></div>
+        </div>
+      </div>
+
+      <div class="results-layout">
+        <div id="scoresList"></div>
+
+        <div class="map-viewer-sticky">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong id="activeMapTitle" style="font-size:0.92rem;color:#F6E6C2;">Mapa-01: Ojeras</strong>
+            <span id="activeMapScore" style="font-size:0.82rem;background:rgba(255,255,255,0.14);padding:2px 8px;border-radius:999px;">--/100</span>
+          </div>
+          <img id="activeMapImg" alt="Mapa visual del parámetro seleccionado" />
+          <p id="activeMapNote" style="font-size:0.75rem;color:#CBE3DA;margin:8px 0 0;">
+            Visualización anatómica representativa (800&times;1000 px). Toca cualquier parámetro a la izquierda para inspeccionar su mapa.
+          </p>
+        </div>
+      </div>
+
+      <div class="gemini-panel">
+        <div class="gemini-panel-header">
+          <div>
+            <h3 style="font-size:1.05rem;color:var(--emerald-900);">Activación directa de Gemini — Protocolo Clínico y PDF</h3>
+            <p style="font-size:0.82rem;color:var(--slate-500);margin:2px 0 0;">
+              Analiza los 10 parámetros y redacta apoyo en casa (2 líneas), rutina día/noche y protocolo en cabina.
+            </p>
+          </div>
+          <span id="endpointStatusBadge" class="quality-pill" style="background:var(--gold-100);color:var(--gold-600);">Sin URL configurada</span>
+        </div>
+
+        <div class="btn-row" style="margin-top:10px;">
+          <button type="button" class="btn btn-gold" id="btnCallGemini" onclick="generateWithGeminiDirect()">
+            Generar análisis y protocolo con Gemini ahora
+          </button>
+          <button type="button" class="btn btn-primary" id="btnPrintPdf" onclick="printEditorialPdf()" style="display:none;">
+            Guardar / Imprimir PDF Editorial CEMERT
+          </button>
+          <button type="button" class="btn btn-outline" id="btnCopyReport" onclick="copyGeneratedReport()" style="display:none;">
+            Copiar reporte para WhatsApp
+          </button>
+        </div>
+
+        <div class="gemini-report-box" id="geminiReportBox">
+          <div class="print-editorial-header">
+            <div style="font-size:1.25rem;font-weight:800;color:#0E4331;">CEMERT — CLÍNICA DERMATOFUNCIONAL Y REGENERATIVA</div>
+            <div style="font-size:0.85rem;color:#B48A3E;font-weight:700;">Reporte Clínico Personalizado de Valoración Cutánea</div>
+          </div>
+          <div id="geminiReportContent" class="gemini-report-content"></div>
+          <div class="print-maps-grid" id="printMapsGrid"></div>
+        </div>
+      </div>
+
+      <details style="margin-top:18px;border:1px solid var(--slate-200);border-radius:var(--radius-md);padding:14px;">
+        <summary style="cursor:pointer;font-weight:700;font-size:0.9rem;color:var(--emerald-900);">
+          Respaldo manual: Copiar paquete de texto o descargar 10 mapas en ZIP
+        </summary>
+        <div style="margin-top:12px;">
+          <textarea id="gemTextOutput" class="gem-package-preview" readonly></textarea>
+          <div class="btn-row">
+            <button type="button" class="btn btn-outline" onclick="copyGemText()">Copiar texto del paquete</button>
+            <button type="button" class="btn btn-outline" onclick="shareToGem()">Compartir (Texto + 10 PNG)</button>
+            <button type="button" class="btn btn-outline" onclick="downloadZip()">Descargar ZIP (10 Mapas PNG)</button>
+          </div>
+          <div id="zipStatus" style="font-size:0.8rem;color:var(--slate-500);margin-top:8px;"></div>
+        </div>
+      </details>
+
+      <div class="btn-row" style="justify-content:flex-start;margin-top:16px;">
+        <button type="button" class="btn btn-ghost" onclick="goToStep(3)">&larr; Ajustar respuestas</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="modal-backdrop" id="configModal">
+  <div class="modal-card">
+    <h3 style="color:var(--emerald-900);margin-bottom:8px;">Conectar motor Gemini (Google Apps Script)</h3>
+    <p style="font-size:0.84rem;color:var(--slate-700);margin-top:0;">
+      Pega aquí la URL de tu aplicación web de <strong>Google Apps Script</strong> (termina en <code>/exec</code>). Se guardará únicamente en este navegador para activar el botón directo sin exponer tu API Key.
+    </p>
+    <div class="field-group">
+      <label class="field-label" for="appsScriptUrlInput">URL del Web App de Google Apps Script</label>
+      <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-ghost" onclick="closeConfigModal()">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="saveEndpointUrl()">Guardar conexión</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+const STORAGE_ENDPOINT_KEY = 'cemert_gemini_endpoint_url';
+
+const PARAMETERS = [
+  {
+    id: 1,
+    key: 'ojeras',
+    file: 'Mapa-01.png',
+    name: 'Ojeras',
+    system: 'Microcirculación y pigmentación periorbital',
+    desc: 'Estasis vascular e hiperpigmentación bajo los ojos, con adelgazamiento dérmico del contorno.',
+    hasPhoto: true,
+    color: [88, 66, 168],
+    options: [
+      { label: 'Sin problema visible', sub: 'Contorno uniforme, sin estasis ni pigmento marcado', penalty: 0 },
+      { label: 'Leve', sub: 'Ojeras leves, asociadas a cansancio o desvelo', penalty: 9 },
+      { label: 'Marcado', sub: 'Ojeras marcadas (violáceas o marrones evidentes)', penalty: 19 },
+      { label: 'Muy marcado y constante', sub: 'Hiperpigmentación o estasis vascular profunda permanente', penalty: 30 }
+    ]
+  },
+  {
+    id: 2,
+    key: 'sensibilidad',
+    file: 'Mapa-02.png',
+    name: 'Sensibilidad / Rojez',
+    system: 'Reactividad vascular e inflamación',
+    desc: 'Dilatación capilar superficial, eritema en mejillas y aletas nasales, ardor e intolerancia.',
+    hasPhoto: true,
+    color: [215, 52, 62],
+    options: [
+      { label: 'Sin problema visible', sub: 'Tono homogéneo, sin eritema ni reactividad', penalty: 0 },
+      { label: 'Leve', sub: 'Rubor transitorio ante calor, fricción o activos', penalty: 9 },
+      { label: 'Marcado', sub: 'Eritema persistente en mejillas/aletas nasales', penalty: 19 },
+      { label: 'Muy marcado y constante', sub: 'Telangiectasias, ardor frecuente e intolerancia cutánea', penalty: 30 }
+    ]
+  },
+  {
+    id: 3,
+    key: 'arrugas',
+    file: 'Mapa-03.png',
+    name: 'Arrugas',
+    system: 'Integridad de colágeno y elastina',
+    desc: 'Líneas finas al gesticular, líneas marcadas en reposo y surcos profundos.',
+    hasPhoto: false,
+    color: [180, 118, 38],
+    options: [
+      { label: 'Sin problema visible', sub: 'Superficie lisa en reposo, líneas dinámicas mínimas', penalty: 0 },
+      { label: 'Leve', sub: 'Líneas finas perioculares o frontales al gesticular', penalty: 9 },
+      { label: 'Marcado', sub: 'Pliegues marcados visibles incluso en reposo', penalty: 19 },
+      { label: 'Muy marcado y constante', sub: 'Surcos profundos y elastosis evidente', penalty: 30 }
+    ]
+  },
+  {
+    id: 4,
+    key: 'textura',
+    file: 'Mapa-04.png',
+    name: 'Textura',
+    system: 'Renovación celular y relieve epidérmico',
+    desc: 'Aspereza, descamación, hiperqueratosis e irregularidades del relieve al tacto.',
+    hasPhoto: true,
+    color: [22, 148, 130],
+    options: [
+      { label: 'Sin problema visible', sub: 'Relieve epidérmico suave, uniforme y regular', penalty: 0 },
+      { label: 'Leve', sub: 'Ligera aspereza o micro-relieve irregular localizado', penalty: 9 },
+      { label: 'Marcado', sub: 'Engrosamiento córneo, descamación o relieve rugoso', penalty: 19 },
+      { label: 'Muy marcado y constante', sub: 'Hiperqueratosis marcada, cicatrices o irregularidad difusa', penalty: 30 }
+    ]
+  },
+  {
+    id: 5,
+    key: 'manchas',
+    file: 'Mapa-05.png',
+    name: 'Manchas',
+    system: 'Distribución de melanina',
+    desc: 'Discromías, melasma, léntigos solares e hiperpigmentación postinflamatoria.',
+    hasPhoto: true,
+    color: [148, 82, 34],
+    options: [
+      { label: 'Sin problema visible', sub: 'Distribución melánica homogénea sin discromías', penalty: 0 },
+      { label: 'Leve', sub: 'Máculas aisladas tenues o ligero paño superficial', penalty: 9 },
+      { label: 'Marcado', sub: 'Melasma definido, léntigos o hiperpigmentación evidente', penalty: 19 },
+      { label: 'Muy marcado y constante', sub: 'Discromías extensas, profundas o resistentes', penalty: 30 }
+    ]
+  },
+  {
+    id: 6,
+    key: 'hidratacion',
+    file: 'Mapa-06.png',
+    name: 'Hidratación / Barrera',
+    system: 'Manto hidrolipídico',
+    desc: 'Tirantez, comodidad y capacidad de la barrera epidérmica para retener agua.',
+    hasPhoto: false,
+    color: [28, 126, 204],
+    options: [
+      { label: 'Sin problema visible', sub: 'Barrera íntegra, piel elástica y confortable', penalty: 0 },
+      { label: 'Leve', sub: 'Tirantez ocasional tras lavado o cambios de clima', penalty: 9 },
+      { label: 'Marcado', sub: 'Deshidratación transepidérmica evidente y descamación fina', penalty: 19 },
+      { label: 'Muy marcado y constante', sub: 'Barrera comprometida, xerosis intensa o fisuras', penalty: 30 }
+    ]
+  },
+  {
+    id: 7,
+    key: 'poros',
+    file: 'Mapa-07.png',
+    name: 'Poros',
+    system: 'Actividad sebácea y elasticidad perifolicular',
+    desc: 'Brillo y grasa en zona T, dilatación y congestión folicular visible.',
+    hasPhoto: true,
+    color: [214, 134, 24],
+    options: [
+      { label: 'Sin problema visible', sub: 'Ostium folicular fino y poco perceptible', penalty: 0 },
+      { label: 'Leve', sub: 'Dilatación leve concentrada en nariz o zona T', penalty: 9 },
+      { label: 'Marcado', sub: 'Poros dilatados visibles en zona T y mejillas internas', penalty: 19 },
+      { label: 'Muy marcado y constante', sub: 'Dilatación folicular generalizada con seborrea marcada', penalty: 30 }
+    ]
+  },
+  {
+    id: 8,
+    key: 'luminosidad',
+    file: 'Mapa-08.png',
+    name: 'Luminosidad',
+    system: 'Reflexión lumínica y oxigenación',
+    desc: 'Brillo general, uniformidad de la luz sobre la piel y aspecto apagado u oxigenado.',
+    hasPhoto: true,
+    color: [200, 157, 76],
+    options: [
+      { label: 'Sin problema visible', sub: 'Piel oxigenada con reflexión lumínica saludable', penalty: 0 },
+      { label: 'Leve', sub: 'Ligera opacidad al final del día o por fatiga', penalty: 9 },
+      { label: 'Marcado', sub: 'Tono apagado, cetrino o falta de vitalidad evidente', penalty: 19 },
+      { label: 'Muy marcado y constante', sub: 'Aspecto asfixiado / opaco constante en todo el rostro', penalty: 30 }
+    ]
+  },
+  {
+    id: 9,
+    key: 'impurezas',
+    file: 'Mapa-09.png',
+    name: 'Impurezas',
+    system: 'Microbiota y congestión folicular',
+    desc: 'Comedones, pápulas y congestión folicular observada en la valoración.',
+    hasPhoto: false,
+    color: [168, 50, 114],
+    options: [
+      { label: 'Sin problema visible', sub: 'Folículos limpios, sin comedones ni lesiones activas', penalty: 0 },
+      { label: 'Leve', sub: 'Comedones aislados o congestión ocasional', penalty: 9 },
+      { label: 'Marcado', sub: 'Comedones frecuentes y pápulas inflamatorias localizadas', penalty: 19 },
+      { label: 'Muy marcado y constante', sub: 'Congestión folicular severa o lesiones recurrentes', penalty: 30 }
+    ]
+  },
+  {
+    id: 10,
+    key: 'firmeza',
+    file: 'Mapa-10.png',
+    name: 'Firmeza',
+    system: 'Soporte dérmico y tono tisular',
+    desc: 'Tono, sostén y flacidez percibidos en la valoración clínica.',
+    hasPhoto: false,
+    color: [14, 116, 144],
+    options: [
+      { label: 'Sin problema visible', sub: 'Óvalo facial definido y buen sostén tisular', penalty: 0 },
+      { label: 'Leve', sub: 'Pérdida incipiente de turgencia en tercio medio/inferior', penalty: 9 },
+      { label: 'Marcado', sub: 'Flacidez moderada en mejillas o línea mandibular', penalty: 19 },
+      { label: 'Muy marcado y constante', sub: 'Pérdida marcada de densidad dérmica y descolgamiento', penalty: 30 }
+    ]
+  }
+];
+
+const state = {
+  patientName: '',
+  consultDate: '',
+  hasPhoto: false,
+  landmarks: null,
+  photoQuality: {
+    label: 'Baja / Sin foto',
+    photoWeight: 0,
+    questWeight: 1,
+    metrics: null,
+    reason: 'No se capturó fotografía.'
+  },
+  photoScores: {},
+  answers: {},
+  results: [],
+  maps: [],
+  prioritiesText: '',
+  strengthsText: ''
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  document.getElementById('consultDate').value = `${yyyy}-${mm}-${dd}`;
+  buildQuestionnaire();
+  updateEndpointBadge();
+});
+
+function showToast(msg) {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3400);
+}
+
+function getEndpointUrl() {
+  return (localStorage.getItem(STORAGE_ENDPOINT_KEY) || '').trim();
+}
+
+function updateEndpointBadge() {
+  const url = getEndpointUrl();
+  const badge = document.getElementById('endpointStatusBadge');
+  if (url) {
+    badge.textContent = 'Gemini conectado';
+    badge.style.background = '#DCFCE7';
+    badge.style.color = '#15803D';
+  } else {
+    badge.textContent = 'Sin URL configurada';
+    badge.style.background = '#FBF7EE';
+    badge.style.color = '#B48A3E';
+  }
+}
+
+function openConfigModal() {
+  document.getElementById('appsScriptUrlInput').value = getEndpointUrl();
+  document.getElementById('configModal').classList.add('open');
+}
+
+function closeConfigModal() {
+  document.getElementById('configModal').classList.remove('open');
+}
+
+function saveEndpointUrl() {
+  const val = document.getElementById('appsScriptUrlInput').value.trim();
+  if (val && !val.startsWith('https://')) {
+    showToast('La URL debe comenzar con https://');
+    return;
+  }
+  if (val) localStorage.setItem(STORAGE_ENDPOINT_KEY, val);
+  else localStorage.removeItem(STORAGE_ENDPOINT_KEY);
+  updateEndpointBadge();
+  closeConfigModal();
+  showToast(val ? 'Conexión con Gemini guardada.' : 'URL eliminada.');
+}
+
+function goToStep(stepNum) {
+  if (stepNum >= 2) {
+    const name = document.getElementById('patientName').value.trim();
+    if (!name) {
+      showToast('Ingresa el nombre del paciente antes de continuar.');
+      document.getElementById('patientName').focus();
+      return;
+    }
+    state.patientName = name;
+    state.consultDate = document.getElementById('consultDate').value;
+  }
+
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById(`step-${i}`).classList.toggle('active', i === stepNum);
+    const pill = document.getElementById(`pill-${i}`);
+    pill.classList.remove('active', 'done');
+    if (i === stepNum) pill.classList.add('active');
+    else if (i < stepNum) pill.classList.add('done');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function handleFileUpload(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    drawCroppedToCanvas(img, img.naturalWidth, img.naturalHeight);
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(file);
+  e.target.value = '';
+}
+
+async function drawCroppedToCanvas(source, srcW, srcH) {
+  const canvas = document.getElementById('captureCanvas');
+  const ctx = canvas.getContext('2d');
+  const targetRatio = 4 / 5;
+  const srcRatio = srcW / srcH;
+
+  let sx = 0, sy = 0, sw = srcW, sh = srcH;
+  if (srcRatio > targetRatio) {
+    sw = srcH * targetRatio;
+    sx = (srcW - sw) / 2;
+  } else {
+    sh = srcW / targetRatio;
+    sy = (srcH - sh) / 2;
+  }
+
+  ctx.clearRect(0, 0, 800, 1000);
+  ctx.drawImage(source, sx, sy, sw, sh, 0, 0, 800, 1000);
+
+  canvas.style.display = 'block';
+  state.hasPhoto = true;
+
+  document.getElementById('cameraHint').textContent = 'Analizando geometría facial y calidad óptica...';
+  await analyzePhotoOptics(canvas);
+}
+
+function detectLandmarks(canvas) {
+  return new Promise((resolve) => {
+    if (typeof FaceMesh === 'undefined') {
+      resolve(null);
+      return;
+    }
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) { settled = true; resolve(null); }
+    }, 3500);
+
+    try {
+      const fm = new FaceMesh({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+      });
+      fm.setOptions({
+        maxNumFaces: 1,
+        refineLandmarks: false,
+        minDetectionConfidence: 0.5,
+        minTrackingConfidence: 0.5
+      });
+      fm.onResults((res) => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          const pts = (res.multiFaceLandmarks && res.multiFaceLandmarks[0]) ? res.multiFaceLandmarks[0] : null;
+          resolve(pts);
+        }
+      });
+      fm.send({ image: canvas }).catch(() => {
+        if (!settled) { settled = true; clearTimeout(timer); resolve(null); }
+      });
+    } catch (e) {
+      if (!settled) { settled = true; clearTimeout(timer); resolve(null); }
+    }
+  });
+}
+
+function getZones(landmarks) {
+  if (landmarks && landmarks.length >= 468) {
+    const pt = (idx) => ({ x: landmarks[idx].x, y: landmarks[idx].y });
+    const forehead = pt(10);
+    const nose = pt(4);
+    const leftEye = pt(145);
+    const rightEye = pt(374);
+    const leftCheek = pt(205);
+    const rightCheek = pt(425);
+    const chin = pt(152);
+    const leftJaw = pt(172);
+    const rightJaw = pt(397);
+
+    return {
+      source: 'MediaPipe Face Mesh (478 puntos)',
+      forehead: { x: forehead.x, y: Math.min(0.9, forehead.y + 0.06), rx: 0.16, ry: 0.07 },
+      noseT: { x: nose.x, y: nose.y - 0.02, rx: 0.07, ry: 0.11 },
+      underEyes: [
+        { x: leftEye.x, y: leftEye.y + 0.038, rx: 0.075, ry: 0.028 },
+        { x: rightEye.x, y: rightEye.y + 0.038, rx: 0.075, ry: 0.028 }
+      ],
+      cheeks: [
+        { x: leftCheek.x, y: leftCheek.y, rx: 0.095, ry: 0.085 },
+        { x: rightCheek.x, y: rightCheek.y, rx: 0.095, ry: 0.085 }
+      ],
+      jawChin: [
+        { x: chin.x, y: chin.y - 0.03, rx: 0.11, ry: 0.045 },
+        { x: leftJaw.x + 0.03, y: leftJaw.y - 0.02, rx: 0.06, ry: 0.06 },
+        { x: rightJaw.x - 0.03, y: rightJaw.y - 0.02, rx: 0.06, ry: 0.06 }
+      ]
+    };
+  }
+
+  return {
+    source: 'Óvalo guía anatómico (respaldo)',
+    forehead: { x: 0.50, y: 0.27, rx: 0.16, ry: 0.065 },
+    noseT: { x: 0.50, y: 0.49, rx: 0.065, ry: 0.10 },
+    underEyes: [
+      { x: 0.38, y: 0.44, rx: 0.068, ry: 0.026 },
+      { x: 0.62, y: 0.44, rx: 0.068, ry: 0.026 }
+    ],
+    cheeks: [
+      { x: 0.35, y: 0.54, rx: 0.085, ry: 0.08 },
+      { x: 0.65, y: 0.54, rx: 0.085, ry: 0.08 }
+    ],
+    jawChin: [
+      { x: 0.50, y: 0.74, rx: 0.11, ry: 0.045 },
+      { x: 0.36, y: 0.67, rx: 0.055, ry: 0.055 },
+      { x: 0.64, y: 0.67, rx: 0.055, ry: 0.055 }
+    ]
+  };
+}
+
+function sampleEllipse(imgData, w, h, zone) {
+  const cx = zone.x * w;
+  const cy = zone.y * h;
+  const rx = Math.max(8, zone.rx * w);
+  const ry = Math.max(8, zone.ry * h);
+  const x0 = Math.max(0, Math.floor(cx - rx));
+  const x1 = Math.min(w - 1, Math.ceil(cx + rx));
+  const y0 = Math.max(0, Math.floor(cy - ry));
+  const y1 = Math.min(h - 1, Math.ceil(cy + ry));
+
+  let n = 0, sumL = 0, sumL2 = 0, sumRedness = 0, specular = 0, overexp = 0, gradSum = 0;
+  const d = imgData.data;
+
+  for (let y = y0; y <= y1; y += 2) {
+    for (let x = x0; x <= x1; x += 2) {
+      const dx = (x - cx) / rx;
+      const dy = (y - cy) / ry;
+      if (dx * dx + dy * dy > 1) continue;
+
+      const idx = (y * w + x) * 4;
+      const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+      const redness = r - 0.5 * (g + b);
+
+      sumL += lum;
+      sumL2 += lum * lum;
+      sumRedness += redness;
+      if (lum > 218 && sat < 0.24) specular++;
+      if (lum > 246) overexp++;
+
+      if (x + 2 < w && y + 2 < h) {
+        const idxR = (y * w + (x + 2)) * 4;
+        const idxD = ((y + 2) * w + x) * 4;
+        const lumR = 0.299 * d[idxR] + 0.587 * d[idxR + 1] + 0.114 * d[idxR + 2];
+        const lumD = 0.299 * d[idxD] + 0.587 * d[idxD + 1] + 0.114 * d[idxD + 2];
+        gradSum += Math.abs(lum - lumR) + Math.abs(lum - lumD);
+      }
+      n++;
+    }
+  }
+
+  if (n === 0) return { lum: 128, stdL: 15, redness: 10, specRatio: 0, overRatio: 0, grad: 8 };
+  const meanL = sumL / n;
+  const variance = Math.max(0, (sumL2 / n) - meanL * meanL);
+  return {
+    lum: meanL,
+    stdL: Math.sqrt(variance),
+    redness: sumRedness / n,
+    specRatio: specular / n,
+    overRatio: overexp / n,
+    grad: gradSum / n
+  };
+}
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+async function analyzePhotoOptics(canvas) {
+  const landmarks = await detectLandmarks(canvas);
+  state.landmarks = landmarks;
+  const zones = getZones(landmarks);
+
+  const ctx = canvas.getContext('2d');
+  const imgData = ctx.getImageData(0, 0, 800, 1000);
+
+  const mForehead = sampleEllipse(imgData, 800, 1000, zones.forehead);
+  const mNose = sampleEllipse(imgData, 800, 1000, zones.noseT);
+  const mEyeL = sampleEllipse(imgData, 800, 1000, zones.underEyes[0]);
+  const mEyeR = sampleEllipse(imgData, 800, 1000, zones.underEyes[1]);
+  const mCheekL = sampleEllipse(imgData, 800, 1000, zones.cheeks[0]);
+  const mCheekR = sampleEllipse(imgData, 800, 1000, zones.cheeks[1]);
+
+  const cheekLum = (mCheekL.lum + mCheekR.lum) / 2;
+  const cheekRed = (mCheekL.redness + mCheekR.redness) / 2;
+  const eyeLum = (mEyeL.lum + mEyeR.lum) / 2;
+  const avgLum = (mForehead.lum + mNose.lum + cheekLum) / 3;
+  const avgStd = (mForehead.stdL + mCheekL.stdL + mCheekR.stdL) / 3;
+  const avgGrad = (mForehead.grad + mCheekL.grad + mCheekR.grad) / 3;
+  const avgOver = (mForehead.overRatio + mNose.overRatio + mCheekL.overRatio + mCheekR.overRatio) / 4;
+
+  let qLabel = 'Buena';
+  let photoWeight = 0.40;
+  let reason = 'Iluminación, nitidez y contraste adecuados.';
+
+  if (avgLum < 55 || avgLum > 225 || avgOver > 0.18 || avgGrad < 2.2) {
+    qLabel = 'Baja';
+    photoWeight = 0.0;
+    reason = 'Luz extrema, sobreexposición o baja nitidez detectada.';
+  } else if (avgLum < 80 || avgLum > 200 || avgOver > 0.07 || avgGrad < 4.0 || !landmarks) {
+    qLabel = 'Media';
+    photoWeight = 0.25;
+    reason = !landmarks ? 'Referencia por óvalo guía / luz moderada.' : 'Contraste o iluminación moderada.';
+  }
+
+  const darkDiff = Math.max(0, cheekLum - eyeLum);
+  const sOjeras = clamp(Math.round(95 - darkDiff * 1.15), 35, 97);
+
+  const relRed = Math.max(0, ((cheekRed + mNose.redness) / 2) - mForehead.redness);
+  const sSensibilidad = clamp(Math.round(94 - relRed * 1.8), 35, 97);
+
+  const sTextura = clamp(Math.round(96 - Math.max(0, avgGrad - 4.5) * 2.1), 35, 97);
+  const sManchas = clamp(Math.round(95 - Math.max(0, avgStd - 11) * 1.5), 35, 97);
+
+  const specAvg = (mForehead.specRatio + mNose.specRatio * 1.4 + (mCheekL.specRatio + mCheekR.specRatio) / 2) / 3;
+  const sPoros = clamp(Math.round(94 - specAvg * 240), 35, 97);
+
+  const lumPenalty = Math.abs(avgLum - 148) * 0.35 + Math.max(0, avgStd - 14) * 0.7;
+  const sLuminosidad = clamp(Math.round(95 - lumPenalty), 35, 97);
+
+  state.photoScores = {
+    ojeras: sOjeras,
+    sensibilidad: sSensibilidad,
+    textura: sTextura,
+    manchas: sManchas,
+    poros: sPoros,
+    luminosidad: sLuminosidad
+  };
+
+  state.photoQuality = {
+    label: qLabel,
+    photoWeight,
+    questWeight: Number((1 - photoWeight).toFixed(2)),
+    reason,
+    zoneSource: zones.source,
+    metrics: {
+      luminanciaMedia: Math.round(avgLum),
+      contrasteDesv: avgStd.toFixed(1),
+      gradienteNitidez: avgGrad.toFixed(1),
+      sobreexposicionPct: (avgOver * 100).toFixed(1) + '%',
+      oscurecimientoPeriorbital: darkDiff.toFixed(1),
+      rojezRelativa: relRed.toFixed(1),
+      reflejoEspecularPct: (specAvg * 100).toFixed(1) + '%'
+    }
+  };
+
+  const badge = document.getElementById('photoQualityBadge');
+  badge.textContent = `Calidad ${qLabel} · Peso Foto ${Math.round(photoWeight * 100)}%`;
+  badge.style.background = qLabel === 'Buena' ? '#DCFCE7' : (qLabel === 'Media' ? '#FEF3C7' : '#FEE2E2');
+  badge.style.color = qLabel === 'Buena' ? '#15803D' : (qLabel === 'Media' ? '#B45309' : '#B91C1C');
+
+  document.getElementById('cameraHint').textContent = `Fotografía lista (${zones.source}).`;
+  document.getElementById('photoQualityDetail').innerHTML =
+    `<strong>Calidad: ${qLabel}</strong> (Foto ${Math.round(photoWeight * 100)}% / Cuestionario ${Math.round((1 - photoWeight) * 100)}%) — ${reason}`;
+}
+
+function buildQuestionnaire() {
+  const container = document.getElementById('questionnaireContainer');
+  container.innerHTML = '';
+
+  PARAMETERS.forEach((p) => {
+    state.answers[p.id] = 0;
+    const block = document.createElement('div');
+    block.className = 'param-item';
+    block.innerHTML = `
+      <div class="param-top">
+        <div>
+          <span class="param-name">${p.id}. ${p.name}</span>
+          <span style="font-size:0.78rem;color:var(--gold-600);font-weight:600;margin-left:6px;">${p.system}</span>
+        </div>
+        <span class="param-tag ${p.hasPhoto ? 'has-photo' : ''}">
+          ${p.hasPhoto ? 'Foto + Cuestionario' : 'Solo Cuestionario'}
+        </span>
+      </div>
+      <div class="param-desc">${p.desc}</div>
+      <div class="severity-grid" id="opts-${p.id}">
+        ${p.options.map((opt, idx) => `
+          <button type="button" class="sev-btn ${idx === 0 ? 'selected' : ''}" onclick="selectOption(${p.id}, ${idx})">
+            <span class="sev-title">${opt.label}</span>
+            <span class="sev-sub">${opt.sub}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(block);
+  });
+}
+
+function selectOption(paramId, optIdx) {
+  state.answers[paramId] = optIdx;
+  const btns = document.querySelectorAll(`#opts-${paramId} .sev-btn`);
+  btns.forEach((b, i) => b.classList.toggle('selected', i === optIdx));
+}
+
+function getClinicalAdjustment(paramKey, skinType, wakeFeeling) {
+  let adj = 0;
+  if (paramKey === 'hidratacion') {
+    if (skinType === 'seca') adj -= 4;
+    if (skinType === 'normal') adj += 3;
+    if (wakeFeeling === 'tirante') adj -= 4;
+    if (wakeFeeling === 'confortable') adj += 2;
+  } else if (paramKey === 'poros') {
+    if (skinType === 'grasa') adj -= 4;
+    if (skinType === 'mixta') adj -= 2;
+    if (skinType === 'seca') adj += 3;
+    if (wakeFeeling === 'grasa_total') adj -= 3;
+    if (wakeFeeling === 'brillo_t') adj -= 2;
+  } else if (paramKey === 'sensibilidad') {
+    if (skinType === 'sensible') adj -= 5;
+    if (wakeFeeling === 'ardor_rojez') adj -= 4;
+  } else if (paramKey === 'impurezas') {
+    if (skinType === 'grasa') adj -= 3;
+    if (wakeFeeling === 'grasa_total') adj -= 2;
+  } else if (paramKey === 'luminosidad') {
+    if (wakeFeeling === 'confortable') adj += 2;
+    if (skinType === 'seca') adj -= 2;
+  } else if (paramKey === 'arrugas' || paramKey === 'firmeza') {
+    if (skinType === 'seca') adj -= 2;
+    if (skinType === 'normal') adj += 2;
+  }
+  return adj;
+}
+
+function getBandInfo(score) {
+  if (score >= 80) return { label: 'Alto (Conservado)', cls: 'band-alto' };
+  if (score >= 65) return { label: 'Medio (Alteración leve)', cls: 'band-medio' };
+  if (score >= 50) return { label: 'Bajo (Requiere trabajo)', cls: 'band-bajo' };
+  return { label: 'Crítico (Prioridad del plan)', cls: 'band-critico' };
+}
+
+async function calculateAndRenderResults() {
+  const skinType = document.getElementById('skinType').value;
+  const wakeFeeling = document.getElementById('wakeFeeling').value;
+  const wPhoto = state.hasPhoto ? state.photoQuality.photoWeight : 0;
+  const wQuest = Number((1 - wPhoto).toFixed(2));
+
+  const results = PARAMETERS.map((p) => {
+    const optIdx = state.answers[p.id] ?? 0;
+    const opt = p.options[optIdx];
+    const baseScore = 90 - opt.penalty;
+    const adj = getClinicalAdjustment(p.key, skinType, wakeFeeling);
+    const questScore = clamp(baseScore + adj, 35, 97);
+
+    let photoScore = null;
+    let finalScore = questScore;
+
+    if (p.hasPhoto && wPhoto > 0 && typeof state.photoScores[p.key] === 'number') {
+      photoScore = state.photoScores[p.key];
+      finalScore = Math.round(questScore * wQuest + photoScore * wPhoto);
+    }
+    finalScore = clamp(finalScore, 35, 97);
+
+    return {
+      ...p,
+      optionLabel: opt.label,
+      optionSub: opt.sub,
+      baseScore,
+      adj,
+      questScore,
+      photoScore,
+      finalScore,
+      band: getBandInfo(finalScore)
+    };
+  });
+
+  state.results = results;
+
+  const sorted = [...results].sort((a, b) => a.finalScore - b.finalScore || a.id - b.id);
+  const priorities = sorted.slice(0, 2);
+  const strengths = [...sorted].reverse().slice(0, 2);
+
+  state.prioritiesText = priorities.map(x => `${x.name} (${x.finalScore}/100)`).join(' · ');
+  state.strengthsText = strengths.map(x => `${x.name} (${x.finalScore}/100)`).join(' · ');
+
+  document.getElementById('resultSubheader').textContent =
+    `Paciente: ${state.patientName} · Fecha: ${state.consultDate}`;
+  document.getElementById('finalWeightBadge').textContent =
+    `Foto: ${Math.round(wPhoto * 100)}% (${state.hasPhoto ? state.photoQuality.label : 'Sin foto'}) · Clínica: ${Math.round(wQuest * 100)}%`;
+
+  document.getElementById('prioritiesText').textContent = state.prioritiesText;
+  document.getElementById('strengthsText').textContent = state.strengthsText;
+
+  await generateAllTenMaps(results);
+
+  const listEl = document.getElementById('scoresList');
+  listEl.innerHTML = '';
+  results.forEach((r, idx) => {
+    const row = document.createElement('div');
+    row.className = `score-row ${idx === 0 ? 'active-map' : ''}`;
+    row.id = `score-row-${r.id}`;
+    row.onclick = () => selectActiveMap(idx);
+    row.innerHTML = `
+      <div class="score-row-top">
+        <div>
+          <strong style="color:var(--emerald-900);">${r.id}. ${r.name}</strong>
+          <span class="band-badge ${r.band.cls}" style="margin-left:6px;">${r.band.label}</span>
+        </div>
+        <div class="score-val">${r.finalScore}<span style="font-size:0.75rem;color:var(--slate-500);font-weight:500;">/100</span></div>
+      </div>
+      <div class="score-breakdown">
+        <span>Cuestionario: <strong>${r.questScore}</strong> (base ${r.baseScore}, ajuste ${r.adj >= 0 ? '+' + r.adj : r.adj})</span>
+        <span>Foto: <strong>${r.photoScore !== null ? r.photoScore : 'N/A (100% clínica)'}</strong></span>
+        <span>Respuesta: <em>${r.optionLabel}</em></span>
+      </div>
+    `;
+    listEl.appendChild(row);
+  });
+
+  selectActiveMap(0);
+  buildGemPackageText(results, priorities, strengths, skinType, wakeFeeling, wPhoto, wQuest);
+  goToStep(4);
+}
+
+async function generateAllTenMaps(results) {
+  const baseCanvas = document.getElementById('captureCanvas');
+  const zones = getZones(state.landmarks);
+  const maps = [];
+
+  for (let i = 0; i < results.length; i++) {
+    const r = results[i];
+    const mapCanvas = document.createElement('canvas');
+    mapCanvas.width = 800;
+    mapCanvas.height = 1000;
+    const ctx = mapCanvas.getContext('2d');
+
+    if (state.hasPhoto) {
+      ctx.drawImage(baseCanvas, 0, 0, 800, 1000);
+    } else {
+      ctx.fillStyle = '#0E4331';
+      ctx.fillRect(0, 0, 800, 1000);
+      ctx.strokeStyle = 'rgba(200, 157, 76, 0.55)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(400, 490, 230, 310, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const severityRatio = clamp((100 - r.finalScore) / 65, 0.14, 0.72);
+    const [cr, cg, cb] = r.color;
+
+    let targetZones = [];
+    if (r.key === 'ojeras') targetZones = zones.underEyes;
+    else if (r.key === 'sensibilidad') targetZones = [...zones.cheeks, { x: zones.noseT.x, y: zones.noseT.y + 0.04, rx: 0.08, ry: 0.05 }];
+    else if (r.key === 'poros') targetZones = [zones.noseT, zones.forehead];
+    else if (r.key === 'arrugas') targetZones = [zones.forehead, ...zones.underEyes];
+    else if (r.key === 'firmeza') targetZones = zones.jawChin;
+    else if (r.key === 'impurezas') targetZones = [zones.forehead, ...zones.jawChin];
+    else targetZones = [zones.forehead, ...zones.cheeks];
+
+    targetZones.forEach((z) => {
+      const cx = z.x * 800;
+      const cy = z.y * 1000;
+      const radius = Math.max(z.rx * 800, z.ry * 1000) * 1.45;
+      const grad = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius);
+      grad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${severityRatio.toFixed(2)})`);
+      grad.addColorStop(0.6, `rgba(${cr}, ${cg}, ${cb}, ${(severityRatio * 0.45).toFixed(2)})`);
+      grad.addColorStop(1, `rgba(${cr}, ${cg}, ${cb}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, z.rx * 800 * 1.4, z.ry * 1000 * 1.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = 'rgba(14, 67, 49, 0.86)';
+    ctx.fillRect(0, 932, 800, 68);
+    ctx.fillStyle = '#F6E6C2';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(`Mapa-${String(r.id).padStart(2, '0')} · ${r.name.toUpperCase()}`, 28, 974);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${r.finalScore}/100 (${r.band.label.split(' ')[0]})`, 772, 974);
+    ctx.textAlign = 'left';
+
+    const dataUrl = mapCanvas.toDataURL('image/png');
+    const blob = await new Promise(res => mapCanvas.toBlob(res, 'image/png'));
+    maps.push({
+      id: r.id,
+      file: r.file,
+      name: r.name,
+      score: r.finalScore,
+      band: r.band.label,
+      dataUrl,
+      blob
+    });
+  }
+
+  state.maps = maps;
+}
+
+function selectActiveMap(idx) {
+  const m = state.maps[idx];
+  if (!m) return;
+  document.querySelectorAll('.score-row').forEach((el, i) => {
+    el.classList.toggle('active-map', i === idx);
+  });
+  document.getElementById('activeMapTitle').textContent = `Mapa-${String(m.id).padStart(2, '0')}: ${m.name}`;
+  document.getElementById('activeMapScore').textContent = `${m.score}/100 · ${m.band.split(' ')[0]}`;
+  document.getElementById('activeMapImg').src = m.dataUrl;
+}
+
+async function generateWithGeminiDirect() {
+  const endpointUrl = getEndpointUrl();
+  if (!endpointUrl) {
+    openConfigModal();
+    showToast('Configura primero la URL de tu Google Apps Script.');
+    return;
+  }
+
+  const btn = document.getElementById('btnCallGemini');
+  const box = document.getElementById('geminiReportBox');
+  const contentEl = document.getElementById('geminiReportContent');
+
+  btn.disabled = true;
+  btn.textContent = 'Analizando parámetros con Gemini...';
+  box.style.display = 'block';
+  contentEl.textContent = 'Conectando con el motor dermatofuncional CEMERT y generando protocolo personalizado...';
+
+  const skinType = document.getElementById('skinType').value;
+  const wakeFeeling = document.getElementById('wakeFeeling').value;
+  const wPhoto = state.hasPhoto ? state.photoQuality.photoWeight : 0;
+  const wQuest = Number((1 - wPhoto).toFixed(2));
+
+  const payload = {
+    patientName: state.patientName,
+    consultDate: state.consultDate,
+    skinType,
+    wakeFeeling,
+    photoQuality: state.hasPhoto ? state.photoQuality.label : 'Sin fotografía',
+    photoWeightPct: Math.round(wPhoto * 100),
+    questWeightPct: Math.round(wQuest * 100),
+    priorities: state.prioritiesText,
+    strengths: state.strengthsText,
+    results: state.results.map(r => ({
+      id: r.id,
+      name: r.name,
+      finalScore: r.finalScore,
+      band: r.band.label,
+      questScore: r.questScore,
+      photoScore: r.photoScore,
+      finding: `${r.optionLabel} (${r.optionSub})`
+    }))
+  };
+
+  try {
+    const response = await fetch(endpointUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+    if (!data.ok) {
+      throw new Error(data.error || 'Error desconocido en Apps Script.');
+    }
+
+    contentEl.textContent = data.report;
+
+    const grid = document.getElementById('printMapsGrid');
+    grid.innerHTML = state.maps.map(m => `<img src="${m.dataUrl}" alt="${m.file}" />`).join('');
+
+    document.getElementById('btnPrintPdf').style.display = 'inline-flex';
+    document.getElementById('btnCopyReport').style.display = 'inline-flex';
+    showToast('Reporte dermatofuncional generado con éxito.');
+  } catch (err) {
+    contentEl.textContent = `No se pudo completar la llamada a Gemini: ${err.message}\n\nVerifica la URL de Google Apps Script en "Conectar Gemini" o usa el respaldo manual de abajo.`;
+    showToast('Error al conectar con Gemini.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Regenerar análisis con Gemini';
+  }
+}
+
+function printEditorialPdf() {
+  window.print();
+}
+
+async function copyGeneratedReport() {
+  const txt = document.getElementById('geminiReportContent').textContent;
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast('Reporte clínico copiado para enviar por WhatsApp.');
+  } catch (e) {
+    showToast('No se pudo copiar automáticamente.');
+  }
+}
+
+function buildGemPackageText(results, priorities, strengths, skinType, wakeFeeling, wPhoto, wQuest) {
+  const lines = [];
+  lines.push('=== PAQUETE DE ANÁLISIS DE PIEL CEMERT (DERMATOFUNCIONAL CLÍNICO) ===');
+  lines.push(`Paciente: ${state.patientName}`);
+  lines.push(`Fecha: ${state.consultDate}`);
+  lines.push(`Biotipo observado: ${skinType.toUpperCase()} | Sensación al despertar: ${wakeFeeling}`);
+  lines.push(`Calidad de fotografía: ${state.hasPhoto ? state.photoQuality.label : 'Sin fotografía'} (Peso Foto: ${Math.round(wPhoto * 100)}% | Peso Valoración Clínica: ${Math.round(wQuest * 100)}%)`);
+  lines.push('');
+  lines.push(`PRIORIDADES CLÍNICAS: ${priorities.map(p => `${p.name} (${p.finalScore}/100)`).join(' | ')}`);
+  lines.push(`FORTALEZAS TISULARES: ${strengths.map(s => `${s.name} (${s.finalScore}/100)`).join(' | ')}`);
+  lines.push('');
+  results.forEach((r) => {
+    const pStr = r.photoScore !== null ? `Foto=${r.photoScore}` : 'Foto=N/A';
+    lines.push(`${r.id}. ${r.name}: ${r.finalScore}/100 [${r.band.label}] -> Cuestionario=${r.questScore} | ${pStr} | Hallazgo: "${r.optionLabel}"`);
+  });
+  document.getElementById('gemTextOutput').value = lines.join('\n');
+}
+
+function verifyTenMaps() {
+  if (!state.maps || state.maps.length !== 10) return false;
+  for (let i = 0; i < 10; i++) {
+    if (!state.maps[i] || !state.maps[i].blob) return false;
+  }
+  return true;
+}
+
+async function copyGemText() {
+  const text = document.getElementById('gemTextOutput').value;
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('Texto del análisis copiado.');
+  } catch (e) {
+    const ta = document.getElementById('gemTextOutput');
+    ta.select();
+    document.execCommand('copy');
+    showToast('Texto copiado.');
+  }
+}
+
+async function shareToGem() {
+  if (!verifyTenMaps()) await calculateAndRenderResults();
+  const text = document.getElementById('gemTextOutput').value;
+  await copyGemText();
+  const files = state.maps.map(m => new File([m.blob], m.file, { type: 'image/png' }));
+  if (navigator.canShare && navigator.canShare({ files })) {
+    try {
+      await navigator.share({ title: `Análisis de Piel CEMERT - ${state.patientName}`, text, files });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  await downloadZip();
+}
+
+async function downloadZip() {
+  if (!verifyTenMaps()) await calculateAndRenderResults();
+  const statusEl = document.getElementById('zipStatus');
+  if (typeof JSZip === 'undefined') {
+    statusEl.textContent = 'No se pudo cargar JSZip.';
+    return;
+  }
+  const zip = new JSZip();
+  state.maps.forEach((m) => zip.file(m.file, m.blob));
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const safeName = (state.patientName || 'paciente').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `mapas-cemert-${safeName}-${state.consultDate || 'consulta'}.zip`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  statusEl.textContent = 'Respaldo ZIP descargado (Mapa-01.png a Mapa-10.png).';
+}
+
+function resetAll() {
+  state.patientName = '';
+  state.hasPhoto = false;
+  state.landmarks = null;
+  state.photoScores = {};
+  state.results = [];
+  state.maps = [];
+
+  document.getElementById('patientName').value = '';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('captureCanvas').style.display = 'none';
+  document.getElementById('photoQualityBadge').textContent = 'Sin fotografía';
+  document.getElementById('photoQualityBadge').style.background = '#F3F4F6';
+  document.getElementById('photoQualityBadge').style.color = '#374151';
+  document.getElementById('geminiReportBox').style.display = 'none';
+  document.getElementById('btnPrintPdf').style.display = 'none';
+  document.getElementById('btnCopyReport').style.display = 'none';
+
+  buildQuestionnaire();
+  goToStep(1);
+  showToast('Sesión limpiada. Listo para nuevo paciente.');
+}
+</script>
+</body>
+</html>
