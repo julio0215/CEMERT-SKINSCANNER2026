@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#0E4331" />
-<title>Analizador de Piel CEMERT — Valoración Dermatofuncional Clínica</title>
+<title>CEMERT — Centro de Expertos en Manejo Multidisciplinario, Equilibrio Dermatofuncional, Rehabilitación y Terapia Celular</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -55,7 +55,6 @@
     padding-bottom: 48px;
   }
 
-  /* Ocultar elementos exclusivos de Administrador cuando está en Modo Paciente */
   body:not(.admin-unlocked) .admin-only {
     display: none !important;
   }
@@ -68,7 +67,7 @@
   .app-header {
     background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-800) 100%);
     color: var(--white);
-    padding: 16px 20px;
+    padding: 14px 20px;
     border-bottom: 3px solid var(--gold-500);
     position: sticky;
     top: 0;
@@ -84,29 +83,45 @@
     gap: 12px;
     flex-wrap: wrap;
   }
-  .brand-title {
-    font-size: 1.12rem;
-    font-weight: 800;
-    letter-spacing: 0.02em;
+  .brand-lockup {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    max-width: 680px;
+  }
+  .brand-logo-img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #FFFFFF;
+    border: 2px solid var(--gold-500);
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     flex-wrap: wrap;
   }
   .brand-badge {
     background: rgba(200, 157, 76, 0.2);
     border: 1px solid var(--gold-500);
     color: #F6E6C2;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 700;
-    padding: 3px 8px;
+    padding: 2px 8px;
     border-radius: 999px;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     cursor: pointer;
   }
   .brand-sub {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     color: #CBE3DA;
     margin-top: 2px;
   }
@@ -127,7 +142,7 @@
     justify-content: center;
     cursor: pointer;
     font-size: 0.85rem;
-    opacity: 0.72;
+    opacity: 0.75;
     transition: opacity 0.2s;
   }
   .admin-lock-btn:hover { opacity: 1; }
@@ -225,10 +240,10 @@
   }
   input[type="text"], input[type="url"], input[type="date"], input[type="password"], select {
     width: 100%;
-    padding: 12px 14px;
+    padding: 11px 13px;
     border: 1.5px solid var(--slate-300);
     border-radius: var(--radius-sm);
-    font-size: 0.96rem;
+    font-size: 0.94rem;
     font-family: inherit;
     background: var(--white);
     color: var(--slate-900);
@@ -253,16 +268,16 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 18px;
+    margin-top: 16px;
   }
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 11px 16px;
+    padding: 10px 15px;
     border-radius: var(--radius-sm);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
@@ -607,7 +622,7 @@
     color: #FFFFFF;
     border: 2px solid #C89D4C;
     border-radius: var(--radius-lg);
-    padding: 16px 18px;
+    padding: 18px;
   }
   .admin-control-top {
     display: flex;
@@ -615,7 +630,67 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .cabin-config-box {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(200, 157, 76, 0.45);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 10px;
+  }
+  .cabin-grid-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .cabin-grid-meta label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #F6E6C2;
+    margin-bottom: 4px;
+  }
+  .cabin-grid-meta select, .cabin-grid-meta input {
+    padding: 8px 10px;
+    font-size: 0.86rem;
+  }
+  .equipment-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .equip-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(246, 230, 194, 0.35);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    color: #FFFFFF;
+    cursor: pointer;
+  }
+  .equip-chip input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #C89D4C;
+    cursor: pointer;
+  }
+  .add-equip-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .add-equip-row input {
+    flex: 1;
+    min-width: 190px;
+    padding: 8px 11px;
+    font-size: 0.86rem;
   }
 
   /* Barra de acciones de impresión / WhatsApp visible cuando ya existe el reporte */
@@ -642,26 +717,41 @@
   .editorial-banner {
     background: linear-gradient(135deg, #0E4331 0%, #145A43 100%);
     color: #FFFFFF;
-    padding: 16px 20px;
+    padding: 15px 20px;
     border-bottom: 4px solid #C89D4C;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
+  }
+  .editorial-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .editorial-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #FFFFFF;
+    border: 2px solid #C89D4C;
+    flex-shrink: 0;
   }
   .editorial-banner-title {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.15rem;
+    font-size: 0.96rem;
     font-weight: 800;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.01em;
     color: #FFFFFF;
+    line-height: 1.25;
   }
   .editorial-banner-sub {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: #F6E6C2;
     font-weight: 600;
-    margin-top: 2px;
+    margin-top: 3px;
   }
   .editorial-patient-bar {
     background: #E6F2EE;
@@ -789,7 +879,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     font-weight: 700;
     color: #0E4331;
     page-break-inside: avoid;
@@ -923,12 +1013,15 @@
 
 <header class="app-header">
   <div class="header-inner">
-    <div>
-      <div class="brand-title">
-        <span>ANALIZADOR DE PIEL CEMERT</span>
-        <span class="brand-badge" onclick="handleAdminTrigger()" title="Acceso clínico">Dermatofuncional Clínico</span>
+    <div class="brand-lockup">
+      <img id="appCemertLogo" class="brand-logo-img" alt="Logo CEMERT" />
+      <div>
+        <div class="brand-title">
+          <span>CEMERT — Centro de Expertos en Manejo Multidisciplinario, Equilibrio Dermatofuncional, Rehabilitación y Terapia Celular</span>
+          <span class="brand-badge" onclick="handleAdminTrigger()" title="Acceso clínico">Dermatofuncional Clínica</span>
+        </div>
+        <div class="brand-sub">Analizador de piel · Mapeo anatómico y protocolo personalizado</div>
       </div>
-      <div class="brand-sub">Valoración cutánea, mapeo anatómico y protocolo personalizado</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn btn-outline admin-only" style="padding:7px 11px;font-size:0.78rem;background:rgba(255,255,255,0.12);color:#fff;border-color:#C89D4C;" onclick="openConfigModal()">Configurar API</button>
@@ -1123,13 +1216,53 @@
       <div class="admin-control-bar admin-only">
         <div class="admin-control-top">
           <div>
-            <strong style="font-size:0.95rem;color:#F6E6C2;">Panel de Administrador CEMERT</strong>
-            <div style="font-size:0.78rem;color:#CBE3DA;">Generación de protocolo clínico y respaldo de mapas</div>
+            <strong style="font-size:0.98rem;color:#F6E6C2;">Panel de Administrador CEMERT</strong>
+            <div style="font-size:0.78rem;color:#CBE3DA;">Aparatología en cabina, sesiones, periodicidad y generación de protocolo</div>
           </div>
           <span id="endpointStatusBadge" class="quality-pill" style="background:#FBF7EE;color:#B48A3E;">Sin URL configurada</span>
         </div>
 
-        <div class="btn-row" style="margin-top:8px;">
+        <div class="cabin-config-box">
+          <div class="cabin-grid-meta">
+            <div>
+              <label for="cabinSessionsCount">Número de sesiones (1 a 12)</label>
+              <select id="cabinSessionsCount">
+                <option value="1">1 sesión</option>
+                <option value="2">2 sesiones</option>
+                <option value="3">3 sesiones</option>
+                <option value="4" selected>4 sesiones</option>
+                <option value="5">5 sesiones</option>
+                <option value="6">6 sesiones</option>
+                <option value="7">7 sesiones</option>
+                <option value="8">8 sesiones</option>
+                <option value="9">9 sesiones</option>
+                <option value="10">10 sesiones</option>
+                <option value="11">11 sesiones</option>
+                <option value="12">12 sesiones</option>
+              </select>
+            </div>
+            <div>
+              <label for="cabinFrequency">Periodicidad de sesiones</label>
+              <select id="cabinFrequency">
+                <option value="Semanal" selected>Semanal</option>
+                <option value="Quincenal">Quincenal</option>
+                <option value="Mensual">Mensual</option>
+              </select>
+            </div>
+          </div>
+
+          <label style="display:block;font-size:0.78rem;font-weight:700;color:#F6E6C2;">
+            Aparatología disponible para la rutina en cabina (marca los equipos a emplear):
+          </label>
+          <div class="equipment-list" id="equipmentListContainer"></div>
+
+          <div class="add-equip-row">
+            <input type="text" id="newEquipmentInput" placeholder="Agregar nuevo equipo (ej. Radiofrecuencia fraccionada)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomEquipment();}" />
+            <button type="button" class="btn btn-outline" style="padding:8px 12px;font-size:0.8rem;" onclick="addCustomEquipment()">+ Agregar aparato</button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:12px;">
           <button type="button" class="btn btn-gold" id="btnCallGemini" onclick="generateWithGeminiDirect()">
             Generar protocolo clínico ahora
           </button>
@@ -1167,12 +1300,15 @@
       <!-- REPORTE EDITORIAL EN VERDE ESMERALDA Y DORADO -->
       <div class="gemini-report-box" id="geminiReportBox">
         <div class="editorial-banner">
-          <div>
-            <div class="editorial-banner-title">ANALIZADOR DE PIEL CEMERT</div>
-            <div class="editorial-banner-sub">Clínica Dermatofuncional y Medicina Regenerativa</div>
+          <div class="editorial-brand">
+            <img id="reportCemertLogo" class="editorial-logo" alt="Logo CEMERT" />
+            <div>
+              <div class="editorial-banner-title">CEMERT — Centro de Expertos en Manejo Multidisciplinario, Equilibrio Dermatofuncional, Rehabilitación y Terapia Celular</div>
+              <div class="editorial-banner-sub">Análisis y Protocolo Dermatofuncional Personalizado</div>
+            </div>
           </div>
           <div style="font-size:0.74rem;font-weight:700;background:rgba(200,157,76,0.22);border:1px solid #C89D4C;color:#F6E6C2;padding:4px 10px;border-radius:999px;">
-            PROTOCOLO PERSONALIZADO
+            PROTOCOLO CLÍNICO
           </div>
         </div>
         <div class="editorial-patient-bar" id="editorialPatientBar"></div>
@@ -1232,6 +1368,31 @@
 <script>
 const ADMIN_PIN = '0215';
 const STORAGE_ENDPOINT_KEY = 'cemert_gemini_endpoint_url';
+const STORAGE_EQUIPMENT_KEY = 'cemert_cabin_equipment_list';
+
+const DEFAULT_EQUIPMENT = [
+  'Láser Picocell / Nanosegundos',
+  'Dermapen con nanopuntas',
+  'Alta frecuencia clínica',
+  'Peeling glicólico / enzimático de arroz',
+  'Terapia celular / biorregulación',
+  'Ultrashape / ultrasonido focalizado',
+  'Crioterapia / radiofrecuencia'
+];
+
+function buildCemertLogoSvgDataUrl() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+    <circle cx="120" cy="120" r="114" fill="#FFFFFF" stroke="#0E4331" stroke-width="8"/>
+    <circle cx="120" cy="102" r="64" fill="none" stroke="#145A43" stroke-width="7"/>
+    <path d="M124 34 C106 56, 118 78, 102 104 C88 126, 86 146, 106 158 C122 167, 138 156, 134 136 C130 116, 114 114, 116 96 C118 78, 138 62, 124 34 Z" fill="#1B7255"/>
+    <path d="M142 66 C132 88, 148 112, 144 136 C140 154, 124 164, 108 164 C94 164, 86 154, 90 142" fill="none" stroke="#0E4331" stroke-width="6" stroke-linecap="round"/>
+    <text x="120" y="196" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="30" letter-spacing="3" fill="#0E4331">CEMERT</text>
+    <text x="120" y="216" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="10" letter-spacing="1" fill="#145A43">DERMATOFUNCIONAL</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+const CEMERT_LOGO_SRC = buildCemertLogoSvgDataUrl();
 
 const PARAMETERS = [
   {
@@ -1428,7 +1589,8 @@ const state = {
   maps: [],
   prioritiesText: '',
   strengthsText: '',
-  lastPlainReport: ''
+  lastPlainReport: '',
+  equipment: []
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1437,6 +1599,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const mm = String(today.getMonth() + 1).padStart(2, '0');
   const dd = String(today.getDate()).padStart(2, '0');
   document.getElementById('consultDate').value = `${yyyy}-${mm}-${dd}`;
+  document.getElementById('appCemertLogo').src = CEMERT_LOGO_SRC;
+  document.getElementById('reportCemertLogo').src = CEMERT_LOGO_SRC;
+  loadEquipmentState();
+  renderEquipmentList();
   buildQuestionnaire();
   updateEndpointBadge();
   initInteractivePhotoDrag();
@@ -1448,6 +1614,64 @@ function showToast(msg) {
   el.style.display = 'block';
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3400);
+}
+
+/* === APARATOLOGÍA EN CABINA + CAJÓN PARA NUEVOS EQUIPOS === */
+function loadEquipmentState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_EQUIPMENT_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        state.equipment = parsed;
+        return;
+      }
+    }
+  } catch (e) {}
+  state.equipment = DEFAULT_EQUIPMENT.map((name, idx) => ({ name, checked: idx < 5 }));
+}
+
+function saveEquipmentState() {
+  localStorage.setItem(STORAGE_EQUIPMENT_KEY, JSON.stringify(state.equipment));
+}
+
+function renderEquipmentList() {
+  const container = document.getElementById('equipmentListContainer');
+  if (!container) return;
+  container.innerHTML = '';
+  state.equipment.forEach((item, idx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'equip-chip';
+    lbl.innerHTML = `
+      <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleEquipment(${idx}, this.checked)" />
+      <span>${escapeHtml(item.name)}</span>
+    `;
+    container.appendChild(lbl);
+  });
+}
+
+function toggleEquipment(idx, checked) {
+  if (!state.equipment[idx]) return;
+  state.equipment[idx].checked = Boolean(checked);
+  saveEquipmentState();
+}
+
+function addCustomEquipment() {
+  const inp = document.getElementById('newEquipmentInput');
+  const name = (inp.value || '').trim();
+  if (!name) {
+    showToast('Escribe el nombre del aparato para agregarlo.');
+    return;
+  }
+  state.equipment.push({ name, checked: true });
+  saveEquipmentState();
+  renderEquipmentList();
+  inp.value = '';
+  showToast(`Aparato "${name}" agregado y marcado.`);
+}
+
+function getSelectedEquipmentNames() {
+  return state.equipment.filter(e => e.checked).map(e => e.name);
 }
 
 /* === MODO ADMINISTRADOR CON PIN 0215 === */
@@ -2091,7 +2315,6 @@ async function generateAllTenMaps(results) {
 
     if (state.hasPhoto) {
       ctx.drawImage(baseCanvas, 0, 0, 800, 1000);
-      // Capa clínica sutil para resaltar contraste de diagnóstico
       ctx.fillStyle = 'rgba(8, 32, 24, 0.16)';
       ctx.fillRect(0, 0, 800, 1000);
     } else {
@@ -2104,7 +2327,6 @@ async function generateAllTenMaps(results) {
       ctx.stroke();
     }
 
-    // Retícula técnica sutil de escáner clínico
     ctx.save();
     ctx.strokeStyle = 'rgba(246, 230, 194, 0.16)';
     ctx.lineWidth = 1;
@@ -2141,7 +2363,6 @@ async function generateAllTenMaps(results) {
       const ery = z.ry * 1000 * 1.42;
       const radius = Math.max(erx, ery);
 
-      // 1. Mapa térmico intenso con núcleo bien definido
       const grad = ctx.createRadialGradient(cx, cy, radius * 0.05, cx, cy, radius);
       grad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${severityRatio.toFixed(2)})`);
       grad.addColorStop(0.55, `rgba(${cr}, ${cg}, ${cb}, ${(severityRatio * 0.68).toFixed(2)})`);
@@ -2152,7 +2373,6 @@ async function generateAllTenMaps(results) {
       ctx.ellipse(cx, cy, erx, ery, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // 2. Anillo exterior brillante + contorno punteado clínico
       ctx.save();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
       ctx.lineWidth = 3.5;
@@ -2169,7 +2389,6 @@ async function generateAllTenMaps(results) {
       ctx.ellipse(cx, cy, erx * 0.85, ery * 0.85, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // 3. Nodo central de medición (diana)
       ctx.setLineDash([]);
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
@@ -2180,7 +2399,6 @@ async function generateAllTenMaps(results) {
       ctx.arc(cx, cy, 4, 0, Math.PI * 2);
       ctx.fill();
 
-      // 4. Etiqueta clínica con línea guía en la zona principal
       if (zIdx === 0) {
         const labelText = `${r.zoneLabel} · ${r.finalScore}%`;
         ctx.font = 'bold 16px sans-serif';
@@ -2207,14 +2425,12 @@ async function generateAllTenMaps(results) {
       ctx.restore();
     });
 
-    // Encabezado superior CEMERT
     ctx.fillStyle = 'rgba(14, 67, 49, 0.90)';
     ctx.fillRect(0, 0, 800, 46);
     ctx.fillStyle = '#F6E6C2';
     ctx.font = 'bold 18px sans-serif';
     ctx.fillText('CEMERT · ESCÁNER DERMATOFUNCIONAL CLÍNICO', 24, 30);
 
-    // Banda inferior de identificación clara
     ctx.fillStyle = 'rgba(14, 67, 49, 0.96)';
     ctx.fillRect(0, 914, 800, 86);
     ctx.fillStyle = '#C89D4C';
@@ -2267,11 +2483,14 @@ function escapeHtml(str) {
 
 function renderEditorialReport(structured, fallbackText) {
   const skinTypeLabel = document.getElementById('skinType').selectedOptions[0].textContent;
+  const sessionsCount = document.getElementById('cabinSessionsCount').value;
+  const frequency = document.getElementById('cabinFrequency').value;
+
   document.getElementById('editorialPatientBar').innerHTML = `
     <div><strong>Paciente:</strong> ${escapeHtml(state.patientName)}</div>
     <div><strong>Fecha:</strong> ${escapeHtml(state.consultDate)}</div>
     <div><strong>Biotipo:</strong> ${escapeHtml(skinTypeLabel)}</div>
-    <div><strong>Prioridades:</strong> ${escapeHtml(state.prioritiesText)}</div>
+    <div><strong>Plan en cabina:</strong> ${escapeHtml(sessionsCount)} sesión(es) · ${escapeHtml(frequency)}</div>
   `;
 
   const bodyEl = document.getElementById('editorialReportBody');
@@ -2304,6 +2523,7 @@ function renderEditorialReport(structured, fallbackText) {
   const amItems = (structured.rutinaManana || []).map(item => `<li>${escapeHtml(item)}</li>`).join('');
   const pmItems = (structured.rutinaNoche || []).map(item => `<li>${escapeHtml(item)}</li>`).join('');
   const cabinItems = (structured.rutinaCabina || []).map(item => `<li>${escapeHtml(item)}</li>`).join('');
+  const selectedEquip = getSelectedEquipmentNames();
 
   bodyEl.innerHTML = `
     <div class="ed-section">
@@ -2357,15 +2577,18 @@ function renderEditorialReport(structured, fallbackText) {
     </div>
 
     <div class="ed-section keep-together">
-      <div class="ed-section-title">5. Rutina en Cabina — Protocolo Clínico CEMERT</div>
+      <div class="ed-section-title">5. Rutina en Cabina — ${escapeHtml(sessionsCount)} Sesión(es) · Frecuencia ${escapeHtml(frequency)}</div>
       <div class="ed-callout">
+        <div style="font-size:0.8rem;font-weight:700;color:#0E4331;margin-bottom:6px;">
+          Aparatología seleccionada: ${selectedEquip.length ? escapeHtml(selectedEquip.join(' · ')) : 'Según valoración en consulta'}
+        </div>
         <ul class="ed-list">${cabinItems}</ul>
       </div>
     </div>
 
     <div class="ed-signature">
-      <span>CEMERT · Rehabilitación Cutánea y Medicina Regenerativa</span>
-      <span>Julio Toledo - Dermatofuncional y Regenerativa</span>
+      <span>CEMERT · Centro de Expertos en Manejo Multidisciplinario, Equilibrio Dermatofuncional, Rehabilitación y Terapia Celular</span>
+      <span>Julio Toledo - Dermatofuncional Clínica y Regenerativa</span>
     </div>
   `;
 }
@@ -2392,6 +2615,9 @@ async function generateWithGeminiDirect() {
   const wakeFeeling = document.getElementById('wakeFeeling').value;
   const wPhoto = state.hasPhoto ? state.photoQuality.photoWeight : 0;
   const wQuest = Number((1 - wPhoto).toFixed(2));
+  const sessionsCount = Number(document.getElementById('cabinSessionsCount').value) || 4;
+  const frequency = document.getElementById('cabinFrequency').value || 'Semanal';
+  const selectedEquipment = getSelectedEquipmentNames();
 
   const payload = {
     patientName: state.patientName,
@@ -2403,6 +2629,9 @@ async function generateWithGeminiDirect() {
     questWeightPct: Math.round(wQuest * 100),
     priorities: state.prioritiesText,
     strengths: state.strengthsText,
+    cabinSessions: sessionsCount,
+    cabinFrequency: frequency,
+    availableEquipment: selectedEquipment,
     results: state.results.map(r => ({
       id: r.id,
       name: r.name,
