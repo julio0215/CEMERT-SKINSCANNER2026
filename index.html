@@ -55,6 +55,11 @@
     padding-bottom: 48px;
   }
 
+  /* Ocultar elementos exclusivos de Administrador cuando está en Modo Paciente */
+  body:not(.admin-unlocked) .admin-only {
+    display: none !important;
+  }
+
   h1, h2, h3, h4 {
     font-family: 'Plus Jakarta Sans', sans-serif;
     margin: 0;
@@ -98,6 +103,7 @@
     border-radius: 999px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+    cursor: pointer;
   }
   .brand-sub {
     font-size: 0.78rem;
@@ -108,6 +114,28 @@
     display: flex;
     gap: 8px;
     align-items: center;
+  }
+  .admin-lock-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(200, 157, 76, 0.45);
+    color: #F6E6C2;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+    opacity: 0.72;
+    transition: opacity 0.2s;
+  }
+  .admin-lock-btn:hover { opacity: 1; }
+  body.admin-unlocked .admin-lock-btn {
+    background: var(--gold-500);
+    color: var(--emerald-900);
+    opacity: 1;
+    font-weight: 700;
   }
 
   .stepper {
@@ -195,7 +223,7 @@
     color: var(--slate-700);
     margin-bottom: 6px;
   }
-  input[type="text"], input[type="url"], input[type="date"], select {
+  input[type="text"], input[type="url"], input[type="date"], input[type="password"], select {
     width: 100%;
     padding: 12px 14px;
     border: 1.5px solid var(--slate-300);
@@ -572,22 +600,36 @@
     display: block;
   }
 
-  /* Diseño editorial CEMERT en verde esmeralda y dorado */
-  .gemini-panel {
-    margin-top: 22px;
-    background: linear-gradient(180deg, var(--emerald-50) 0%, var(--white) 100%);
-    border: 2px solid var(--emerald-800);
+  /* Barra de control exclusiva del Administrador */
+  .admin-control-bar {
+    margin-top: 20px;
+    background: linear-gradient(135deg, #0E4331 0%, #145A43 100%);
+    color: #FFFFFF;
+    border: 2px solid #C89D4C;
     border-radius: var(--radius-lg);
-    padding: 20px;
+    padding: 16px 18px;
   }
-  .gemini-panel-header {
+  .admin-control-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 8px;
+    margin-bottom: 10px;
   }
+
+  /* Barra de acciones de impresión / WhatsApp visible cuando ya existe el reporte */
+  .patient-report-actions {
+    margin-top: 18px;
+    display: none;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .patient-report-actions.visible { display: flex; }
+
+  /* Diseño editorial CEMERT en verde esmeralda y dorado */
   .gemini-report-box {
     margin-top: 16px;
     background: var(--white);
@@ -600,7 +642,7 @@
   .editorial-banner {
     background: linear-gradient(135deg, #0E4331 0%, #145A43 100%);
     color: #FFFFFF;
-    padding: 18px 22px;
+    padding: 16px 20px;
     border-bottom: 4px solid #C89D4C;
     display: flex;
     justify-content: space-between;
@@ -610,63 +652,72 @@
   }
   .editorial-banner-title {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.18rem;
+    font-size: 1.15rem;
     font-weight: 800;
     letter-spacing: 0.03em;
     color: #FFFFFF;
   }
   .editorial-banner-sub {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #F6E6C2;
     font-weight: 600;
     margin-top: 2px;
   }
   .editorial-patient-bar {
     background: #E6F2EE;
-    padding: 10px 22px;
+    padding: 9px 20px;
     border-bottom: 1px solid #CBE3DA;
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
-    font-size: 0.84rem;
+    gap: 14px;
+    font-size: 0.82rem;
     color: #0E4331;
   }
   .editorial-body {
-    padding: 20px 22px;
+    padding: 16px 20px;
   }
   .ed-section {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
+  }
+  .ed-section.keep-together {
     page-break-inside: avoid;
+    break-inside: avoid;
   }
   .ed-section-title {
     background: #0E4331;
     color: #FFFFFF;
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: 700;
-    padding: 8px 14px;
+    padding: 7px 12px;
     border-left: 5px solid #C89D4C;
     border-radius: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     text-transform: uppercase;
     letter-spacing: 0.03em;
+    page-break-after: avoid;
+    break-after: avoid;
   }
   .ed-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.82rem;
-    margin-bottom: 12px;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .ed-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
   .ed-table th {
     background: #145A43;
     color: #FFFFFF;
     text-align: left;
-    padding: 8px 10px;
+    padding: 7px 9px;
     font-weight: 700;
     border: 1px solid #0E4331;
   }
   .ed-table td {
-    padding: 7px 10px;
+    padding: 6px 9px;
     border: 1px solid #D1E4DD;
     vertical-align: top;
     color: #111827;
@@ -679,7 +730,7 @@
     font-weight: 800;
     padding: 2px 7px;
     border-radius: 999px;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     background: #E6F2EE;
     color: #0E4331;
     border: 1px solid #1B7255;
@@ -689,61 +740,68 @@
     border: 1px solid #CBE3DA;
     border-left: 4px solid #0E4331;
     border-radius: 8px;
-    padding: 12px 14px;
-    font-size: 0.88rem;
+    padding: 10px 13px;
+    font-size: 0.85rem;
     color: #1F2937;
   }
   .ed-options-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
-    margin-top: 8px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 6px;
+  }
+  @media (max-width: 640px) {
+    .ed-options-grid { grid-template-columns: 1fr; }
   }
   .ed-option-card {
     background: #FFFFFF;
     border: 1.5px solid #1B7255;
     border-top: 4px solid #C89D4C;
-    border-radius: 10px;
-    padding: 12px 14px;
+    border-radius: 9px;
+    padding: 10px 12px;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
   .ed-option-card h4 {
     color: #0E4331;
-    font-size: 0.9rem;
-    margin-bottom: 8px;
+    font-size: 0.86rem;
+    margin-bottom: 6px;
   }
   .ed-list {
     margin: 0;
-    padding-left: 18px;
-    font-size: 0.85rem;
+    padding-left: 17px;
+    font-size: 0.82rem;
     color: #1F2937;
   }
   .ed-list li {
-    margin-bottom: 5px;
+    margin-bottom: 4px;
   }
   .ed-list li::marker {
     color: #B48A3E;
     font-weight: 700;
   }
   .ed-signature {
-    margin-top: 18px;
-    padding-top: 12px;
+    margin-top: 14px;
+    padding-top: 10px;
     border-top: 2px solid #C89D4C;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    font-size: 0.88rem;
+    font-size: 0.85rem;
     font-weight: 700;
     color: #0E4331;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
 
   .gem-package-preview {
     width: 100%;
-    height: 120px;
+    height: 110px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.75rem;
-    padding: 10px;
+    font-size: 0.74rem;
+    padding: 9px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--slate-300);
     background: var(--slate-100);
@@ -754,7 +812,7 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(17, 24, 39, 0.6);
+    background: rgba(17, 24, 39, 0.65);
     display: none;
     align-items: center;
     justify-content: center;
@@ -765,7 +823,7 @@
   .modal-card {
     background: var(--white);
     border-radius: var(--radius-lg);
-    max-width: 520px;
+    max-width: 460px;
     width: 100%;
     padding: 22px;
     border: 2px solid var(--gold-500);
@@ -789,18 +847,23 @@
     display: none;
   }
 
+  @page {
+    size: letter;
+    margin: 10mm 11mm;
+  }
+
   @media print {
     * {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
-    body { background: #FFFFFF !important; padding: 0; }
+    body { background: #FFFFFF !important; padding: 0 !important; margin: 0 !important; }
     .app-header, .stepper, .no-print, #step-1, #step-2, #step-3,
-    .results-layout, .summary-banners, .card-header, .gemini-panel-header,
-    .btn-row, details, #zipStatus {
+    .results-layout, .summary-banners, .card-header, .admin-control-bar,
+    .patient-report-actions, .btn-row, details, #zipStatus {
       display: none !important;
     }
-    .container, .card, .gemini-panel {
+    .container, .card {
       max-width: 100% !important;
       margin: 0 !important;
       padding: 0 !important;
@@ -813,22 +876,43 @@
       margin: 0 !important;
       border: 1.5px solid #0E4331 !important;
       box-shadow: none !important;
+      border-radius: 8px !important;
+    }
+    .editorial-banner {
+      padding: 11px 16px !important;
+    }
+    .editorial-patient-bar {
+      padding: 7px 16px !important;
+    }
+    .editorial-body {
+      padding: 12px 16px !important;
+    }
+    .ed-section {
+      margin-bottom: 12px !important;
+    }
+    .ed-table th, .ed-table td {
+      padding: 4px 7px !important;
+      font-size: 0.74rem !important;
+    }
+    .ed-options-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 8px !important;
     }
     .print-maps-section {
       display: block !important;
-      padding: 14px 22px 20px;
-      page-break-before: auto;
+      padding: 10px 16px 14px;
       page-break-inside: avoid;
+      break-inside: avoid;
     }
     .print-maps-grid {
       display: grid !important;
       grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-top: 10px;
+      gap: 7px;
+      margin-top: 8px;
     }
     .print-maps-grid img {
       width: 100%;
-      border-radius: 6px;
+      border-radius: 5px;
       border: 1.5px solid #0E4331;
     }
   }
@@ -842,13 +926,14 @@
     <div>
       <div class="brand-title">
         <span>ANALIZADOR DE PIEL CEMERT</span>
-        <span class="brand-badge">Dermatofuncional Clínico</span>
+        <span class="brand-badge" onclick="handleAdminTrigger()" title="Acceso clínico">Dermatofuncional Clínico</span>
       </div>
-      <div class="brand-sub">Valoración cutánea, mapeo anatómico y generación automática de protocolo</div>
+      <div class="brand-sub">Valoración cutánea, mapeo anatómico y protocolo personalizado</div>
     </div>
     <div class="header-actions">
-      <button type="button" class="btn btn-outline" style="padding:7px 11px;font-size:0.78rem;background:rgba(255,255,255,0.12);color:#fff;border-color:#C89D4C;" onclick="openConfigModal()">Conectar Gemini</button>
+      <button type="button" class="btn btn-outline admin-only" style="padding:7px 11px;font-size:0.78rem;background:rgba(255,255,255,0.12);color:#fff;border-color:#C89D4C;" onclick="openConfigModal()">Configurar API</button>
       <button type="button" class="btn btn-gold" style="padding:7px 11px;font-size:0.78rem;" onclick="resetAll()">Nuevo análisis</button>
+      <button type="button" class="admin-lock-btn" id="adminLockBtn" onclick="handleAdminTrigger()" title="Modo Administrador">&#128274;</button>
     </div>
   </div>
 </header>
@@ -1002,7 +1087,7 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h2 class="card-title">4. Valores, mapas y protocolo Gemini</h2>
+          <h2 class="card-title">4. Resultados y mapeo anatómico CEMERT</h2>
           <div id="resultSubheader" style="font-size:0.82rem;color:var(--slate-500);margin-top:2px;"></div>
         </div>
         <span id="finalWeightBadge" class="quality-pill" style="background:var(--emerald-100);color:var(--emerald-900);"></span>
@@ -1029,67 +1114,74 @@
           </div>
           <img id="activeMapImg" alt="Mapa visual del parámetro seleccionado" />
           <p id="activeMapNote" style="font-size:0.75rem;color:#CBE3DA;margin:8px 0 0;">
-            Visualización anatómica representativa (800&times;1000 px). Toca cualquier parámetro a la izquierda para inspeccionar su mapa.
+            Escáner anatómico por zonas (800&times;1000 px). Toca cualquier parámetro a la izquierda para inspeccionar su mapa.
           </p>
         </div>
       </div>
 
-      <div class="gemini-panel">
-        <div class="gemini-panel-header">
+      <!-- PANEL EXCLUSIVO DEL ADMINISTRADOR (OCULTO EN MODO PACIENTE) -->
+      <div class="admin-control-bar admin-only">
+        <div class="admin-control-top">
           <div>
-            <h3 style="font-size:1.05rem;color:var(--emerald-900);">Activación directa de Gemini — Protocolo Clínico y PDF</h3>
-            <p style="font-size:0.82rem;color:var(--slate-500);margin:2px 0 0;">
-              Genera el reporte editorial en verde esmeralda con tabla de valoración, apoyo en casa (2 opciones), rutina día/noche y cabina.
-            </p>
+            <strong style="font-size:0.95rem;color:#F6E6C2;">Panel de Administrador CEMERT</strong>
+            <div style="font-size:0.78rem;color:#CBE3DA;">Generación de protocolo clínico y respaldo de mapas</div>
           </div>
-          <span id="endpointStatusBadge" class="quality-pill" style="background:var(--gold-100);color:var(--gold-600);">Sin URL configurada</span>
+          <span id="endpointStatusBadge" class="quality-pill" style="background:#FBF7EE;color:#B48A3E;">Sin URL configurada</span>
         </div>
 
-        <div class="btn-row" style="margin-top:10px;">
+        <div class="btn-row" style="margin-top:8px;">
           <button type="button" class="btn btn-gold" id="btnCallGemini" onclick="generateWithGeminiDirect()">
-            Generar análisis y protocolo con Gemini ahora
+            Generar protocolo clínico ahora
           </button>
-          <button type="button" class="btn btn-primary" id="btnPrintPdf" onclick="printEditorialPdf()" style="display:none;">
-            Guardar / Imprimir PDF Editorial CEMERT
-          </button>
-          <button type="button" class="btn btn-outline" id="btnCopyReport" onclick="copyGeneratedReport()" style="display:none;">
-            Copiar reporte para WhatsApp
+          <button type="button" class="btn btn-outline" style="background:rgba(255,255,255,0.12);color:#fff;border-color:#C89D4C;" onclick="lockAdminMode()">
+            Ocultar panel (Vista paciente)
           </button>
         </div>
 
-        <div class="gemini-report-box" id="geminiReportBox">
-          <div class="editorial-banner">
-            <div>
-              <div class="editorial-banner-title">ANALIZADOR DE PIEL CEMERT</div>
-              <div class="editorial-banner-sub">Clínica Dermatofuncional y Medicina Regenerativa</div>
+        <details style="margin-top:14px;background:rgba(255,255,255,0.08);border-radius:8px;padding:10px 12px;">
+          <summary style="cursor:pointer;font-weight:600;font-size:0.82rem;color:#F6E6C2;">
+            Respaldo manual: Copiar datos o descargar 10 mapas en ZIP
+          </summary>
+          <div style="margin-top:10px;">
+            <textarea id="gemTextOutput" class="gem-package-preview" readonly></textarea>
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-outline" style="padding:7px 11px;font-size:0.78rem;" onclick="copyGemText()">Copiar texto</button>
+              <button type="button" class="btn btn-outline" style="padding:7px 11px;font-size:0.78rem;" onclick="shareToGem()">Compartir (Texto + 10 PNG)</button>
+              <button type="button" class="btn btn-outline" style="padding:7px 11px;font-size:0.78rem;" onclick="downloadZip()">Descargar ZIP (10 Mapas)</button>
             </div>
-            <div style="font-size:0.76rem;font-weight:700;background:rgba(200,157,76,0.22);border:1px solid #C89D4C;color:#F6E6C2;padding:4px 10px;border-radius:999px;">
-              PROTOCOLO PERSONALIZADO
-            </div>
+            <div id="zipStatus" style="font-size:0.78rem;color:#F6E6C2;margin-top:6px;"></div>
           </div>
-          <div class="editorial-patient-bar" id="editorialPatientBar"></div>
-          <div class="editorial-body" id="editorialReportBody"></div>
-          <div class="print-maps-section">
-            <div class="ed-section-title">Mapeo Anatómico Visual — 10 Parámetros Evaluados</div>
-            <div class="print-maps-grid" id="printMapsGrid"></div>
-          </div>
-        </div>
+        </details>
       </div>
 
-      <details style="margin-top:18px;border:1px solid var(--slate-200);border-radius:var(--radius-md);padding:14px;">
-        <summary style="cursor:pointer;font-weight:700;font-size:0.9rem;color:var(--emerald-900);">
-          Respaldo manual: Copiar paquete de texto o descargar 10 mapas en ZIP
-        </summary>
-        <div style="margin-top:12px;">
-          <textarea id="gemTextOutput" class="gem-package-preview" readonly></textarea>
-          <div class="btn-row">
-            <button type="button" class="btn btn-outline" onclick="copyGemText()">Copiar texto del paquete</button>
-            <button type="button" class="btn btn-outline" onclick="shareToGem()">Compartir (Texto + 10 PNG)</button>
-            <button type="button" class="btn btn-outline" onclick="downloadZip()">Descargar ZIP (10 Mapas PNG)</button>
+      <!-- ACCIONES LIMPIAS DEL REPORTE PARA EL PACIENTE -->
+      <div class="patient-report-actions" id="patientReportActions">
+        <button type="button" class="btn btn-outline" onclick="copyGeneratedReport()">
+          Copiar protocolo para WhatsApp
+        </button>
+        <button type="button" class="btn btn-primary" onclick="printEditorialPdf()">
+          Guardar / Imprimir PDF Editorial CEMERT
+        </button>
+      </div>
+
+      <!-- REPORTE EDITORIAL EN VERDE ESMERALDA Y DORADO -->
+      <div class="gemini-report-box" id="geminiReportBox">
+        <div class="editorial-banner">
+          <div>
+            <div class="editorial-banner-title">ANALIZADOR DE PIEL CEMERT</div>
+            <div class="editorial-banner-sub">Clínica Dermatofuncional y Medicina Regenerativa</div>
           </div>
-          <div id="zipStatus" style="font-size:0.8rem;color:var(--slate-500);margin-top:8px;"></div>
+          <div style="font-size:0.74rem;font-weight:700;background:rgba(200,157,76,0.22);border:1px solid #C89D4C;color:#F6E6C2;padding:4px 10px;border-radius:999px;">
+            PROTOCOLO PERSONALIZADO
+          </div>
         </div>
-      </details>
+        <div class="editorial-patient-bar" id="editorialPatientBar"></div>
+        <div class="editorial-body" id="editorialReportBody"></div>
+        <div class="print-maps-section">
+          <div class="ed-section-title">Mapeo Anatómico Visual — 10 Parámetros Evaluados</div>
+          <div class="print-maps-grid" id="printMapsGrid"></div>
+        </div>
+      </div>
 
       <div class="btn-row" style="justify-content:flex-start;margin-top:16px;">
         <button type="button" class="btn btn-ghost" onclick="goToStep(3)">&larr; Ajustar respuestas</button>
@@ -1099,14 +1191,33 @@
 
 </main>
 
-<div class="modal-backdrop" id="configModal">
+<!-- MODAL PIN ADMINISTRADOR -->
+<div class="modal-backdrop" id="pinModal">
   <div class="modal-card">
-    <h3 style="color:var(--emerald-900);margin-bottom:8px;">Conectar motor Gemini (Google Apps Script)</h3>
+    <h3 style="color:var(--emerald-900);margin-bottom:6px;">Acceso de Administrador CEMERT</h3>
     <p style="font-size:0.84rem;color:var(--slate-700);margin-top:0;">
-      Pega aquí la URL de tu aplicación web de <strong>Google Apps Script</strong> (termina en <code>/exec</code>). Se guardará únicamente en este navegador para activar el botón directo sin exponer tu API Key.
+      Ingresa tu PIN de 4 dígitos para habilitar los controles clínicos de generación y configuración.
     </p>
     <div class="field-group">
-      <label class="field-label" for="appsScriptUrlInput">URL del Web App de Google Apps Script</label>
+      <label class="field-label" for="adminPinInput">PIN de Administrador</label>
+      <input type="password" id="adminPinInput" inputmode="numeric" maxlength="6" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminPin()" />
+    </div>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-ghost" onclick="closePinModal()">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="verifyAdminPin()">Desbloquear</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIGURAR URL APPS SCRIPT -->
+<div class="modal-backdrop" id="configModal">
+  <div class="modal-card">
+    <h3 style="color:var(--emerald-900);margin-bottom:8px;">Configurar motor clínico (Google Apps Script)</h3>
+    <p style="font-size:0.84rem;color:var(--slate-700);margin-top:0;">
+      Pega aquí la URL de tu aplicación web de <strong>Google Apps Script</strong> (termina en <code>/exec</code>). Se guardará únicamente en este navegador.
+    </p>
+    <div class="field-group">
+      <label class="field-label" for="appsScriptUrlInput">URL del Web App (/exec)</label>
       <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
     </div>
     <div class="btn-row" style="justify-content:flex-end;">
@@ -1119,6 +1230,7 @@
 <div class="toast" id="toastEl"></div>
 
 <script>
+const ADMIN_PIN = '0215';
 const STORAGE_ENDPOINT_KEY = 'cemert_gemini_endpoint_url';
 
 const PARAMETERS = [
@@ -1127,10 +1239,11 @@ const PARAMETERS = [
     key: 'ojeras',
     file: 'Mapa-01.png',
     name: 'Ojeras',
+    zoneLabel: 'ZONA PERIORBITAL',
     system: 'Microcirculación y pigmentación periorbital',
     desc: 'Estasis vascular e hiperpigmentación bajo los ojos, con adelgazamiento dérmico del contorno.',
     hasPhoto: true,
-    color: [88, 66, 168],
+    color: [98, 64, 196],
     options: [
       { label: 'Sin problema visible', sub: 'Contorno uniforme, sin estasis ni pigmento marcado', penalty: 0 },
       { label: 'Leve', sub: 'Ojeras leves, asociadas a cansancio o desvelo', penalty: 9 },
@@ -1143,10 +1256,11 @@ const PARAMETERS = [
     key: 'sensibilidad',
     file: 'Mapa-02.png',
     name: 'Sensibilidad / Rojez',
+    zoneLabel: 'ZONA MALAR / NASAL',
     system: 'Reactividad vascular e inflamación',
     desc: 'Dilatación capilar superficial, eritema en mejillas y aletas nasales, ardor e intolerancia.',
     hasPhoto: true,
-    color: [220, 38, 38],
+    color: [225, 36, 48],
     options: [
       { label: 'Sin problema visible', sub: 'Tono homogéneo, sin eritema ni reactividad', penalty: 0 },
       { label: 'Leve', sub: 'Rubor transitorio ante calor, fricción o activos', penalty: 9 },
@@ -1159,10 +1273,11 @@ const PARAMETERS = [
     key: 'arrugas',
     file: 'Mapa-03.png',
     name: 'Arrugas',
+    zoneLabel: 'LÍNEAS FRONTALES / PERIOCULARES',
     system: 'Integridad de colágeno y elastina',
     desc: 'Líneas finas al gesticular, líneas marcadas en reposo y surcos profundos.',
     hasPhoto: false,
-    color: [180, 118, 38],
+    color: [204, 122, 24],
     options: [
       { label: 'Sin problema visible', sub: 'Superficie lisa en reposo, líneas dinámicas mínimas', penalty: 0 },
       { label: 'Leve', sub: 'Líneas finas perioculares o frontales al gesticular', penalty: 9 },
@@ -1175,10 +1290,11 @@ const PARAMETERS = [
     key: 'textura',
     file: 'Mapa-04.png',
     name: 'Textura',
+    zoneLabel: 'RELIEVE EPIDÉRMICO',
     system: 'Renovación celular y relieve epidérmico',
     desc: 'Aspereza, descamación, hiperqueratosis e irregularidades del relieve al tacto.',
     hasPhoto: true,
-    color: [13, 148, 136],
+    color: [13, 158, 142],
     options: [
       { label: 'Sin problema visible', sub: 'Relieve epidérmico suave, uniforme y regular', penalty: 0 },
       { label: 'Leve', sub: 'Ligera aspereza o micro-relieve irregular localizado', penalty: 9 },
@@ -1191,10 +1307,11 @@ const PARAMETERS = [
     key: 'manchas',
     file: 'Mapa-05.png',
     name: 'Manchas',
+    zoneLabel: 'DISTRIBUCIÓN MELÁNICA',
     system: 'Distribución de melanina',
     desc: 'Discromías, melasma, léntigos solares e hiperpigmentación postinflamatoria.',
     hasPhoto: true,
-    color: [146, 64, 14],
+    color: [168, 74, 16],
     options: [
       { label: 'Sin problema visible', sub: 'Distribución melánica homogénea sin discromías', penalty: 0 },
       { label: 'Leve', sub: 'Máculas aisladas tenues o ligero paño superficial', penalty: 9 },
@@ -1207,10 +1324,11 @@ const PARAMETERS = [
     key: 'hidratacion',
     file: 'Mapa-06.png',
     name: 'Hidratación / Barrera',
+    zoneLabel: 'MANTO HIDROLIPÍDICO',
     system: 'Manto hidrolipídico',
     desc: 'Tirantez, comodidad y capacidad de la barrera epidérmica para retener agua.',
     hasPhoto: false,
-    color: [2, 132, 199],
+    color: [2, 136, 209],
     options: [
       { label: 'Sin problema visible', sub: 'Barrera íntegra, piel elástica y confortable', penalty: 0 },
       { label: 'Leve', sub: 'Tirantez ocasional tras lavado o cambios de clima', penalty: 9 },
@@ -1223,10 +1341,11 @@ const PARAMETERS = [
     key: 'poros',
     file: 'Mapa-07.png',
     name: 'Poros',
+    zoneLabel: 'ZONA T / OSTIUM FOLICULAR',
     system: 'Actividad sebácea y elasticidad perifolicular',
     desc: 'Brillo y grasa en zona T, dilatación y congestión folicular visible.',
     hasPhoto: true,
-    color: [217, 119, 6],
+    color: [224, 122, 8],
     options: [
       { label: 'Sin problema visible', sub: 'Ostium folicular fino y poco perceptible', penalty: 0 },
       { label: 'Leve', sub: 'Dilatación leve concentrada en nariz o zona T', penalty: 9 },
@@ -1239,10 +1358,11 @@ const PARAMETERS = [
     key: 'luminosidad',
     file: 'Mapa-08.png',
     name: 'Luminosidad',
+    zoneLabel: 'REFLEXIÓN LUMÍNICA',
     system: 'Reflexión lumínica y oxigenación',
     desc: 'Brillo general, uniformidad de la luz sobre la piel y aspecto apagado u oxigenado.',
     hasPhoto: true,
-    color: [200, 157, 76],
+    color: [204, 158, 52],
     options: [
       { label: 'Sin problema visible', sub: 'Piel oxigenada con reflexión lumínica saludable', penalty: 0 },
       { label: 'Leve', sub: 'Ligera opacidad al final del día o por fatiga', penalty: 9 },
@@ -1255,10 +1375,11 @@ const PARAMETERS = [
     key: 'impurezas',
     file: 'Mapa-09.png',
     name: 'Impurezas',
+    zoneLabel: 'CONGESTIÓN FOLICULAR',
     system: 'Microbiota y congestión folicular',
     desc: 'Comedones, pápulas y congestión folicular observada en la valoración.',
     hasPhoto: false,
-    color: [168, 50, 114],
+    color: [184, 42, 122],
     options: [
       { label: 'Sin problema visible', sub: 'Folículos limpios, sin comedones ni lesiones activas', penalty: 0 },
       { label: 'Leve', sub: 'Comedones aislados o congestión ocasional', penalty: 9 },
@@ -1271,10 +1392,11 @@ const PARAMETERS = [
     key: 'firmeza',
     file: 'Mapa-10.png',
     name: 'Firmeza',
+    zoneLabel: 'ARCO MANDIBULAR / SOSTÉN',
     system: 'Soporte dérmico y tono tisular',
     desc: 'Tono, sostén y flacidez percibidos en la valoración clínica.',
     hasPhoto: false,
-    color: [14, 116, 144],
+    color: [14, 124, 156],
     options: [
       { label: 'Sin problema visible', sub: 'Óvalo facial definido y buen sostén tisular', penalty: 0 },
       { label: 'Leve', sub: 'Pérdida incipiente de turgencia en tercio medio/inferior', penalty: 9 },
@@ -1285,6 +1407,7 @@ const PARAMETERS = [
 ];
 
 const state = {
+  isAdmin: false,
   patientName: '',
   consultDate: '',
   hasPhoto: false,
@@ -1327,6 +1450,44 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3400);
 }
 
+/* === MODO ADMINISTRADOR CON PIN 0215 === */
+function handleAdminTrigger() {
+  if (state.isAdmin) {
+    lockAdminMode();
+    return;
+  }
+  document.getElementById('adminPinInput').value = '';
+  document.getElementById('pinModal').classList.add('open');
+  setTimeout(() => document.getElementById('adminPinInput').focus(), 80);
+}
+
+function closePinModal() {
+  document.getElementById('pinModal').classList.remove('open');
+}
+
+function verifyAdminPin() {
+  const entered = document.getElementById('adminPinInput').value.trim();
+  if (entered === ADMIN_PIN) {
+    state.isAdmin = true;
+    document.body.classList.add('admin-unlocked');
+    document.getElementById('adminLockBtn').innerHTML = '&#128275;';
+    closePinModal();
+    updateEndpointBadge();
+    showToast('Modo Administrador activo.');
+  } else {
+    showToast('PIN incorrecto.');
+    document.getElementById('adminPinInput').value = '';
+    document.getElementById('adminPinInput').focus();
+  }
+}
+
+function lockAdminMode() {
+  state.isAdmin = false;
+  document.body.classList.remove('admin-unlocked');
+  document.getElementById('adminLockBtn').innerHTML = '&#128274;';
+  showToast('Vista clínica de paciente activada.');
+}
+
 function getEndpointUrl() {
   return (localStorage.getItem(STORAGE_ENDPOINT_KEY) || '').trim();
 }
@@ -1334,8 +1495,9 @@ function getEndpointUrl() {
 function updateEndpointBadge() {
   const url = getEndpointUrl();
   const badge = document.getElementById('endpointStatusBadge');
+  if (!badge) return;
   if (url) {
-    badge.textContent = 'Gemini conectado';
+    badge.textContent = 'Motor conectado';
     badge.style.background = '#DCFCE7';
     badge.style.color = '#15803D';
   } else {
@@ -1364,7 +1526,7 @@ function saveEndpointUrl() {
   else localStorage.removeItem(STORAGE_ENDPOINT_KEY);
   updateEndpointBadge();
   closeConfigModal();
-  showToast(val ? 'Conexión con Gemini guardada.' : 'URL eliminada.');
+  showToast(val ? 'Conexión guardada correctamente.' : 'URL eliminada.');
 }
 
 function goToStep(stepNum) {
@@ -1571,40 +1733,40 @@ function getZones(landmarks) {
 
     return {
       source: 'MediaPipe Face Mesh (478 puntos)',
-      forehead: { x: forehead.x, y: Math.min(0.9, forehead.y + 0.06), rx: 0.17, ry: 0.075 },
-      noseT: { x: nose.x, y: nose.y - 0.02, rx: 0.075, ry: 0.115 },
+      forehead: { x: forehead.x, y: Math.min(0.9, forehead.y + 0.06), rx: 0.18, ry: 0.075 },
+      noseT: { x: nose.x, y: nose.y - 0.02, rx: 0.075, ry: 0.12 },
       underEyes: [
-        { x: leftEye.x, y: leftEye.y + 0.038, rx: 0.08, ry: 0.032 },
-        { x: rightEye.x, y: rightEye.y + 0.038, rx: 0.08, ry: 0.032 }
+        { x: leftEye.x, y: leftEye.y + 0.038, rx: 0.085, ry: 0.032 },
+        { x: rightEye.x, y: rightEye.y + 0.038, rx: 0.085, ry: 0.032 }
       ],
       cheeks: [
-        { x: leftCheek.x, y: leftCheek.y, rx: 0.105, ry: 0.09 },
-        { x: rightCheek.x, y: rightCheek.y, rx: 0.105, ry: 0.09 }
+        { x: leftCheek.x, y: leftCheek.y, rx: 0.11, ry: 0.095 },
+        { x: rightCheek.x, y: rightCheek.y, rx: 0.11, ry: 0.095 }
       ],
       jawChin: [
-        { x: chin.x, y: chin.y - 0.03, rx: 0.12, ry: 0.05 },
-        { x: leftJaw.x + 0.03, y: leftJaw.y - 0.02, rx: 0.068, ry: 0.065 },
-        { x: rightJaw.x - 0.03, y: rightJaw.y - 0.02, rx: 0.068, ry: 0.065 }
+        { x: chin.x, y: chin.y - 0.03, rx: 0.125, ry: 0.05 },
+        { x: leftJaw.x + 0.03, y: leftJaw.y - 0.02, rx: 0.07, ry: 0.068 },
+        { x: rightJaw.x - 0.03, y: rightJaw.y - 0.02, rx: 0.07, ry: 0.068 }
       ]
     };
   }
 
   return {
     source: 'Óvalo guía anatómico',
-    forehead: { x: 0.50, y: 0.27, rx: 0.17, ry: 0.07 },
-    noseT: { x: 0.50, y: 0.49, rx: 0.07, ry: 0.11 },
+    forehead: { x: 0.50, y: 0.27, rx: 0.18, ry: 0.072 },
+    noseT: { x: 0.50, y: 0.49, rx: 0.072, ry: 0.115 },
     underEyes: [
-      { x: 0.38, y: 0.44, rx: 0.075, ry: 0.03 },
-      { x: 0.62, y: 0.44, rx: 0.075, ry: 0.03 }
+      { x: 0.38, y: 0.44, rx: 0.08, ry: 0.032 },
+      { x: 0.62, y: 0.44, rx: 0.08, ry: 0.032 }
     ],
     cheeks: [
-      { x: 0.35, y: 0.54, rx: 0.095, ry: 0.085 },
-      { x: 0.65, y: 0.54, rx: 0.095, ry: 0.085 }
+      { x: 0.35, y: 0.54, rx: 0.10, ry: 0.09 },
+      { x: 0.65, y: 0.54, rx: 0.10, ry: 0.09 }
     ],
     jawChin: [
-      { x: 0.50, y: 0.74, rx: 0.12, ry: 0.05 },
-      { x: 0.36, y: 0.67, rx: 0.062, ry: 0.06 },
-      { x: 0.64, y: 0.67, rx: 0.062, ry: 0.06 }
+      { x: 0.50, y: 0.74, rx: 0.125, ry: 0.05 },
+      { x: 0.36, y: 0.67, rx: 0.065, ry: 0.062 },
+      { x: 0.64, y: 0.67, rx: 0.065, ry: 0.062 }
     ]
   };
 }
@@ -1914,7 +2076,7 @@ async function calculateAndRenderResults() {
   goToStep(4);
 }
 
-/* === GENERACIÓN DE LOS 10 MAPAS ANATÓMICOS CON MAYOR DEFINICIÓN === */
+/* === ESCÁNER ANATÓMICO CLÍNICO DE ALTA VISIBILIDAD (10 MAPAS) === */
 async function generateAllTenMaps(results) {
   const baseCanvas = document.getElementById('captureCanvas');
   const zones = getZones(state.landmarks);
@@ -1929,88 +2091,143 @@ async function generateAllTenMaps(results) {
 
     if (state.hasPhoto) {
       ctx.drawImage(baseCanvas, 0, 0, 800, 1000);
-      // Sutil viñeta de contraste clínico
-      ctx.fillStyle = 'rgba(14, 67, 49, 0.08)';
+      // Capa clínica sutil para resaltar contraste de diagnóstico
+      ctx.fillStyle = 'rgba(8, 32, 24, 0.16)';
       ctx.fillRect(0, 0, 800, 1000);
     } else {
       ctx.fillStyle = '#0E4331';
       ctx.fillRect(0, 0, 800, 1000);
-      ctx.strokeStyle = 'rgba(200, 157, 76, 0.75)';
+      ctx.strokeStyle = 'rgba(200, 157, 76, 0.8)';
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.ellipse(400, 480, 235, 315, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    const severityRatio = clamp((100 - r.finalScore) / 55, 0.28, 0.82);
+    // Retícula técnica sutil de escáner clínico
+    ctx.save();
+    ctx.strokeStyle = 'rgba(246, 230, 194, 0.16)';
+    ctx.lineWidth = 1;
+    for (let gx = 160; gx < 800; gx += 160) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 44);
+      ctx.lineTo(gx, 912);
+      ctx.stroke();
+    }
+    for (let gy = 200; gy < 900; gy += 200) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(800, gy);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const severityRatio = clamp((100 - r.finalScore) / 50, 0.42, 0.88);
     const [cr, cg, cb] = r.color;
 
     let targetZones = [];
     if (r.key === 'ojeras') targetZones = zones.underEyes;
-    else if (r.key === 'sensibilidad') targetZones = [...zones.cheeks, { x: zones.noseT.x, y: zones.noseT.y + 0.04, rx: 0.085, ry: 0.055 }];
+    else if (r.key === 'sensibilidad') targetZones = [...zones.cheeks, { x: zones.noseT.x, y: zones.noseT.y + 0.04, rx: 0.09, ry: 0.058 }];
     else if (r.key === 'poros') targetZones = [zones.noseT, zones.forehead];
     else if (r.key === 'arrugas') targetZones = [zones.forehead, ...zones.underEyes];
     else if (r.key === 'firmeza') targetZones = zones.jawChin;
     else if (r.key === 'impurezas') targetZones = [zones.forehead, ...zones.jawChin];
     else targetZones = [zones.forehead, ...zones.cheeks];
 
-    targetZones.forEach((z) => {
+    targetZones.forEach((z, zIdx) => {
       const cx = z.x * 800;
       const cy = z.y * 1000;
-      const erx = z.rx * 800 * 1.38;
-      const ery = z.ry * 1000 * 1.38;
+      const erx = z.rx * 800 * 1.42;
+      const ery = z.ry * 1000 * 1.42;
       const radius = Math.max(erx, ery);
 
-      // 1. Halo de calor más nítido
-      const grad = ctx.createRadialGradient(cx, cy, radius * 0.08, cx, cy, radius);
+      // 1. Mapa térmico intenso con núcleo bien definido
+      const grad = ctx.createRadialGradient(cx, cy, radius * 0.05, cx, cy, radius);
       grad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${severityRatio.toFixed(2)})`);
-      grad.addColorStop(0.62, `rgba(${cr}, ${cg}, ${cb}, ${(severityRatio * 0.58).toFixed(2)})`);
+      grad.addColorStop(0.55, `rgba(${cr}, ${cg}, ${cb}, ${(severityRatio * 0.68).toFixed(2)})`);
+      grad.addColorStop(0.85, `rgba(${cr}, ${cg}, ${cb}, ${(severityRatio * 0.28).toFixed(2)})`);
       grad.addColorStop(1, `rgba(${cr}, ${cg}, ${cb}, 0)`);
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.ellipse(cx, cy, erx, ery, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // 2. Contorno anatómico punteado de alta legibilidad
+      // 2. Anillo exterior brillante + contorno punteado clínico
       ctx.save();
-      ctx.strokeStyle = `rgba(255, 255, 255, 0.88)`;
-      ctx.lineWidth = 3;
-      ctx.setLineDash([10, 7]);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([12, 6]);
       ctx.beginPath();
-      ctx.ellipse(cx, cy, erx * 0.82, ery * 0.82, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, erx * 0.85, ery * 0.85, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, 0.95)`;
+      ctx.strokeStyle = `rgb(${cr}, ${cg}, ${cb})`;
       ctx.lineWidth = 4;
-      ctx.setLineDash([10, 7]);
-      ctx.lineDashOffset = 5;
+      ctx.setLineDash([12, 6]);
+      ctx.lineDashOffset = 6;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, erx * 0.82, ery * 0.82, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, erx * 0.85, ery * 0.85, 0, 0, Math.PI * 2);
       ctx.stroke();
+
+      // 3. Nodo central de medición (diana)
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgb(${cr}, ${cg}, ${cb})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Etiqueta clínica con línea guía en la zona principal
+      if (zIdx === 0) {
+        const labelText = `${r.zoneLabel} · ${r.finalScore}%`;
+        ctx.font = 'bold 16px sans-serif';
+        const textW = ctx.measureText(labelText).width + 20;
+        const boxX = clamp(cx - textW / 2, 20, 780 - textW);
+        const boxY = cy - ery * 0.85 - 38 > 56 ? (cy - ery * 0.85 - 38) : (cy + ery * 0.85 + 12);
+
+        ctx.strokeStyle = '#F6E6C2';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(boxX + textW / 2, boxY + (boxY < cy ? 28 : 0));
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(14, 67, 49, 0.92)';
+        ctx.fillRect(boxX, boxY, textW, 28);
+        ctx.strokeStyle = '#C89D4C';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(boxX, boxY, textW, 28);
+
+        ctx.fillStyle = '#F6E6C2';
+        ctx.fillText(labelText, boxX + 10, boxY + 19);
+      }
       ctx.restore();
     });
 
-    // Encabezado superior discreto CEMERT en el mapa
-    ctx.fillStyle = 'rgba(14, 67, 49, 0.84)';
-    ctx.fillRect(0, 0, 800, 44);
+    // Encabezado superior CEMERT
+    ctx.fillStyle = 'rgba(14, 67, 49, 0.90)';
+    ctx.fillRect(0, 0, 800, 46);
     ctx.fillStyle = '#F6E6C2';
     ctx.font = 'bold 18px sans-serif';
-    ctx.fillText('CEMERT · MAPEO DERMATOFUNCIONAL', 24, 29);
+    ctx.fillText('CEMERT · ESCÁNER DERMATOFUNCIONAL CLÍNICO', 24, 30);
 
     // Banda inferior de identificación clara
-    ctx.fillStyle = 'rgba(14, 67, 49, 0.94)';
-    ctx.fillRect(0, 916, 800, 84);
+    ctx.fillStyle = 'rgba(14, 67, 49, 0.96)';
+    ctx.fillRect(0, 914, 800, 86);
     ctx.fillStyle = '#C89D4C';
-    ctx.fillRect(0, 912, 800, 4);
+    ctx.fillRect(0, 910, 800, 4);
 
     ctx.fillStyle = '#F6E6C2';
     ctx.font = 'bold 26px sans-serif';
-    ctx.fillText(`Mapa-${String(r.id).padStart(2, '0')} · ${r.name.toUpperCase()}`, 26, 968);
+    ctx.fillText(`Mapa-${String(r.id).padStart(2, '0')} · ${r.name.toUpperCase()}`, 26, 967);
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 28px sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(`${r.finalScore}/100 · ${r.band.label.split(' ')[0]}`, 774, 968);
+    ctx.fillText(`${r.finalScore}/100 · ${r.band.label.split(' ')[0]}`, 774, 967);
     ctx.textAlign = 'left';
 
     const dataUrl = mapCanvas.toDataURL('image/png');
@@ -2075,8 +2292,8 @@ function renderEditorialReport(structured, fallbackText) {
     const interp = matchKey ? paramInterpretations[matchKey] : `${r.optionLabel}. ${r.optionSub}`;
     return `
       <tr>
-        <td><strong>${r.id}. ${escapeHtml(r.name)}</strong><br><span style="font-size:0.74rem;color:#6B7280;">${escapeHtml(r.system)}</span></td>
-        <td style="white-space:nowrap;"><span class="ed-score-chip">${r.finalScore}/100</span><br><span style="font-size:0.72rem;color:#374151;">${escapeHtml(r.band.label)}</span></td>
+        <td><strong>${r.id}. ${escapeHtml(r.name)}</strong><br><span style="font-size:0.72rem;color:#6B7280;">${escapeHtml(r.system)}</span></td>
+        <td style="white-space:nowrap;"><span class="ed-score-chip">${r.finalScore}/100</span><br><span style="font-size:0.7rem;color:#374151;">${escapeHtml(r.band.label)}</span></td>
         <td>${escapeHtml(interp)}</td>
       </tr>
     `;
@@ -2103,14 +2320,14 @@ function renderEditorialReport(structured, fallbackText) {
       </table>
     </div>
 
-    <div class="ed-section">
+    <div class="ed-section keep-together">
       <div class="ed-section-title">2. Perfil Clínico y Objetivo Terapéutico Principal</div>
       <div class="ed-callout">${escapeHtml(structured.perfilClinico || '')}</div>
     </div>
 
-    <div class="ed-section">
+    <div class="ed-section keep-together">
       <div class="ed-section-title">3. Protocolo de Apoyo en Casa</div>
-      <p style="font-size:0.86rem;font-weight:600;color:#0E4331;margin:0 0 8px;">
+      <p style="font-size:0.84rem;font-weight:600;color:#0E4331;margin:0 0 6px;">
         ${escapeHtml(structured.introApoyoCasa || 'Para continuar tu rehabilitación tisular en casa, te doy 2 opciones para que elijas la que mejor te convenga:')}
       </p>
       <div class="ed-options-grid">
@@ -2125,7 +2342,7 @@ function renderEditorialReport(structured, fallbackText) {
       </div>
     </div>
 
-    <div class="ed-section">
+    <div class="ed-section keep-together">
       <div class="ed-section-title">4. Rutina Facial de Mañana y de Noche</div>
       <div class="ed-options-grid">
         <div class="ed-option-card" style="border-top-color:#0E4331;">
@@ -2139,7 +2356,7 @@ function renderEditorialReport(structured, fallbackText) {
       </div>
     </div>
 
-    <div class="ed-section">
+    <div class="ed-section keep-together">
       <div class="ed-section-title">5. Rutina en Cabina — Protocolo Clínico CEMERT</div>
       <div class="ed-callout">
         <ul class="ed-list">${cabinItems}</ul>
@@ -2166,7 +2383,7 @@ async function generateWithGeminiDirect() {
   const bodyEl = document.getElementById('editorialReportBody');
 
   btn.disabled = true;
-  btn.textContent = 'Analizando parámetros con Gemini...';
+  btn.textContent = 'Generando protocolo clínico...';
   box.style.display = 'block';
   document.getElementById('editorialPatientBar').innerHTML = `<div><strong>Paciente:</strong> ${escapeHtml(state.patientName)}</div>`;
   bodyEl.innerHTML = '<div class="ed-callout">Generando reporte editorial dermatofuncional CEMERT...</div>';
@@ -2215,15 +2432,14 @@ async function generateWithGeminiDirect() {
     const grid = document.getElementById('printMapsGrid');
     grid.innerHTML = state.maps.map(m => `<img src="${m.dataUrl}" alt="${m.file}" />`).join('');
 
-    document.getElementById('btnPrintPdf').style.display = 'inline-flex';
-    document.getElementById('btnCopyReport').style.display = 'inline-flex';
-    showToast('Reporte editorial CEMERT generado con éxito.');
+    document.getElementById('patientReportActions').classList.add('visible');
+    showToast('Protocolo clínico generado con éxito.');
   } catch (err) {
-    bodyEl.innerHTML = `<div class="ed-callout" style="border-left-color:#B91C1C;">No se pudo completar la llamada a Gemini: ${escapeHtml(err.message)}</div>`;
-    showToast('Error al conectar con Gemini.');
+    bodyEl.innerHTML = `<div class="ed-callout" style="border-left-color:#B91C1C;">No se pudo completar la generación: ${escapeHtml(err.message)}</div>`;
+    showToast('Error al generar protocolo.');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Regenerar análisis con Gemini';
+    btn.textContent = 'Regenerar protocolo clínico';
   }
 }
 
@@ -2338,8 +2554,7 @@ function resetAll() {
   document.getElementById('photoQualityBadge').style.background = '#F3F4F6';
   document.getElementById('photoQualityBadge').style.color = '#374151';
   document.getElementById('geminiReportBox').style.display = 'none';
-  document.getElementById('btnPrintPdf').style.display = 'none';
-  document.getElementById('btnCopyReport').style.display = 'none';
+  document.getElementById('patientReportActions').classList.remove('visible');
 
   buildQuestionnaire();
   goToStep(1);
