@@ -1,0 +1,21 @@
+{
+  "name": "Analizador de Piel CEMERT",
+  "short_name": "CEMERT Skin",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0E4331",
+  "theme_color": "#0E4331",
+  "icons": [
+    {
+      "src": "./logocemert.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "./logocemert.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
